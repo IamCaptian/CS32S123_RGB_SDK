@@ -18,13 +18,11 @@
 #define DIALPLATE_COMPASS_IDX       DIALPLATE_NUM - 6        //指南针表盘默认倒数第六个
 #define DIALPLATE_TIMEMAP_IDX       DIALPLATE_NUM - 8
 
+//主页分页数量（与 func_user_home.c 保持一致）
+#define HOME_PAGE_CNT               4
+
 const u32 dialplate_info[] = {
     UI_BUF_DIALPLATE_1_BIN,
-
-//    UI_BUF_DIALPLATE_2_BIN,
-//    UI_BUF_DIALPLATE_5_BIN,
-//    UI_BUF_DIALPLATE_4_BIN,
-//    UI_BUF_DIALPLATE_7_BIN,
      UI_BUF_DIALPLATE_8_BIN,                //精准时图
 
 #if AVI_DIALPLATE_EN && VIDEO_PLAY_EN
@@ -130,23 +128,6 @@ compo_form_t *func_clock_form_create(void)
     return func_user_home_form_create();
 }
 
-#if GUI_USE_BLUR
-//截图
-compo_form_t *func_clock_form_create_by_screenshoot(void)
-{
-    compo_form_t *frm = compo_form_create(true);
-        //新建图像
-    compo_picturebox_t *pic = compo_picturebox_create(frm, 0);
-    compo_picturebox_set_pos(pic, GUI_SCREEN_CENTER_X, GUI_SCREEN_CENTER_Y);
-    gui_set_ram_check(cur_scbuf, __func__);      //检测ram对不对
-    compo_picturebox_set_ram(pic, cur_scbuf);
-    f_clock_t *f_clk = (f_clock_t *)func_cb.f_cb;
-    f_clk->blur_pic = pic;
-
-    return frm;
-}
-#endif
-
 //子功能公共事件处理
 void func_clock_sub_process(void)
 {
@@ -159,21 +140,53 @@ void func_clock_sub_message(size_msg_t msg)
     func_message(msg);
 }
 
+//主页翻页控制块
+static page_tp_move_t home_ptm;
+static u8 home_page_idx;
+
+//根据当前偏移刷新导航栏选中态
+static void func_clock_page_update(void)
+{
+    s16 offset = compo_page_move_get_offset(&home_ptm);
+    u8 idx = (u8)((-offset + GUI_SCREEN_WIDTH / 2) / GUI_SCREEN_WIDTH);
+
+    if (idx >= HOME_PAGE_CNT) {
+        idx = HOME_PAGE_CNT - 1;
+    }
+    if (idx != home_page_idx) {
+        home_page_idx = idx;
+        func_user_home_page_set(idx);
+    }
+}
+
 //主页功能事件处理
 static void func_clock_process(void)
 {
-    func_process();                                  //刷新UI
+    compo_page_move_process(&home_ptm);     //控件跟手翻页 + 松手吸附
+    func_clock_page_update();
+    func_process();                          //刷新UI
 }
 
 //主页功能消息处理
 static void func_clock_message(size_msg_t msg)
 {
     switch (msg) {
+    case MSG_CTP_TOUCH:
+        //开始拖动，翻页由 compo_page_move_process 处理
+        compo_page_move_touch_handler(&home_ptm);
+        break;
+
+    case MSG_CTP_SHORT_LEFT:
     case MSG_CTP_SHORT_RIGHT:
-        //主页右滑循环切到排序表中的最后一个功能页
-        func_cb.flag_sort = true;
-        func_switch_to(func_cb.tbl_sort[func_cb.sort_cnt - 1], func_get_switching_mode_byidx(sys_cb.nav_index, false));
-        
+        //主页内部翻页，屏蔽通用的左右滑切任务
+        break;
+
+    case MSG_QDEC_FORWARD:
+        compo_page_move_set_by_pages(&home_ptm, 1);
+        break;
+
+    case MSG_QDEC_BACKWARD:
+        compo_page_move_set_by_pages(&home_ptm, -1);
         break;
 
     default:
@@ -182,13 +195,29 @@ static void func_clock_message(size_msg_t msg)
     }
 }
 
-
 //进入主页功能
 void func_clock_enter(void)
 {
     func_cb.flag_sort = false;                      //主页不属于快捷翻页页面
     func_cb.f_cb = func_zalloc(sizeof(f_clock_t));
     func_cb.frm_main = func_clock_form_create();
+
+    page_move_info_t info = {
+        .title_used         = false,
+        .dir                = 1,                    //1: 横向翻页
+        .page_size          = GUI_SCREEN_WIDTH,     //每页宽 = 一屏
+        .page_count         = HOME_PAGE_CNT,
+        .jump_perc          = 20,                   //拖动超过 20% 吸附到下一页
+        .quick_jump_perc    = 100,                  //快速滑动直接整页
+        .up_over_perc       = 0,
+        .down_over_perc     = 0,
+        .down_spring_perc   = 0,
+        .anim_time_ms       = 0,
+    };
+    compo_page_move_init(&home_ptm, func_cb.frm_main->page_body, &info);
+
+    home_page_idx = 0;
+    func_user_home_page_set(0);
 }
 
 //退出主页功能

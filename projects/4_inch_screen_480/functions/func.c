@@ -994,15 +994,15 @@ void func_run(void)
     void (*func_entry)(void) = NULL;
     printf("%s\n", __func__);
     memset(func_cb.tbl_sort, 0, sizeof(func_cb.tbl_sort));
-    //当前只保留 4 个页面循环: 主页/场景页/设备页/空调页
-    func_cb.tbl_sort[0] = FUNC_CLOCK;      //主页(纯紫)
-    func_cb.tbl_sort[1] = FUNC_ACTIVITY;   //场景页(浅绿)
-    func_cb.tbl_sort[2] = FUNC_HEARTRATE;  //设备页(纯蓝)
-    func_cb.tbl_sort[3] = FUNC_SLEEP;      //空调页(浅蓝)
+    //主页已改为单窗体横向分页(背景固定)，其余页面不再参与左右滑切换
+    func_cb.tbl_sort[0] = FUNC_CLOCK;      //主页(4页分页)
+//    func_cb.tbl_sort[1] = FUNC_ACTIVITY;
+//    func_cb.tbl_sort[2] = FUNC_HEARTRATE;
+//    func_cb.tbl_sort[3] = FUNC_SLEEP;
 //    func_cb.tbl_sort[4] = FUNC_BLOOD_OXYGEN;
 //    func_cb.tbl_sort[5] = FUNC_BT;
 //    func_cb.tbl_sort[6] = FUNC_COMPO_SELECT;
-    func_cb.sort_cnt = 4;
+    func_cb.sort_cnt = 1;
     func_cb.sta = DEFAULE_START_FUNC;
     task_stack_init();  //任务堆栈
     latest_task_init(); //最近任务
