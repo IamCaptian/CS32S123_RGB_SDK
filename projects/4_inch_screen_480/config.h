@@ -91,9 +91,9 @@
 #define FLASH_SIZE                      FSIZE_8M                                            //根据芯片信息配置实际FLASH SIZE
 #define FLASH_CODE_BASE_SIZE            0xEA000                                             //基础功能所需FLASH
 #define FLASH_UI_BASE                   0x200000                                            //UI资源起始地址(最小值为FLASH_CODE_SIZE)
-#define FLASH_UI_SIZE                   0x300000                                            //UI资源大小(ui.bin的大小)
-#define FLASH_PKG_START                 0x500000                                            //升级压缩包存放起始地址
-#define FLASH_PKG_SIZE                  0x200000                                            //升级压缩包大小
+#define FLASH_UI_SIZE                   0x440000                                            //UI资源大小(ui.bin的大小)
+#define FLASH_PKG_START                 0x640000                                            //升级压缩包存放起始地址
+#define FLASH_PKG_SIZE                  0x1B0000                                            //升级压缩包大小
 #define FLASH_DISK_START                FLASH_PKG_START                                     //FLASH DISK 功能与OTA升级复用
 #define FLASH_DISK_LEN                  FLASH_PKG_SIZE                                      //FLASH DISK 功能与OTA升级复用, 0为关闭此功能
 #define FLASH_CM_SIZE                   0x5000
