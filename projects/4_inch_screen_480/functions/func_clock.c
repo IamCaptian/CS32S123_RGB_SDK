@@ -159,9 +159,158 @@ static void func_clock_page_update(void)
     }
 }
 
+#if VIDEO_PLAY_EN && TFT_RGB_DOUBLE_BUFFER_TEST && defined(UI_BUF_JPG_DEER_26_JPG)
+#define HOME_AVI_ENABLED 1
+#define HOME_DEER_FPS    17U
+#define HOME_DEER_PERIOD_MS (1000U / HOME_DEER_FPS)
+
+static bool home_avi_active;
+static bool home_avi_started;
+static bool home_avi_published;
+static void *home_avi_target;
+static u32 home_avi_due;
+static u8 home_avi_fraction;
+static u32 home_avi_fps_tick;
+static u32 home_avi_fps_last;
+static u32 home_avi_shown;
+static u32 home_avi_last_shown_tick;
+static u32 home_avi_max_gap;
+
+static void home_avi_start(void)
+{
+    home_avi_active = true;
+    home_avi_started = false;
+    home_avi_published = false;
+    home_avi_target = NULL;
+    tft_rgb_video_mode(true);
+    // Match the system clock used by the measured overlay path.
+    sys_clk_set(SYS_192M);
+}
+
+static void home_avi_stop(void)
+{
+    if (!home_avi_active) {
+        return;
+    }
+
+    bsp_video_deer_stop();
+    func_user_home_avi_overlay_release();
+    home_avi_active = false;
+    home_avi_started = false;
+    home_avi_target = NULL;
+    tft_rgb_video_mode(false);
+    sys_clk_free(INDEX_USER1);
+}
+
+static void home_avi_advance_due(u32 now)
+{
+    // Preserve the fractional frame period. Rebase after a long stall or sleep.
+    if (!home_avi_published || now - home_avi_due >= HOME_DEER_PERIOD_MS) {
+        home_avi_due = now;
+        home_avi_fraction = 0;
+    }
+
+    home_avi_due += HOME_DEER_PERIOD_MS;
+    home_avi_fraction += 1000U % HOME_DEER_FPS;
+    if (home_avi_fraction >= HOME_DEER_FPS) {
+        home_avi_fraction -= HOME_DEER_FPS;
+        home_avi_due++;
+    }
+}
+
+static void home_avi_report(u32 now)
+{
+    u32 shown = tft_rgb_video_latched();
+    if (shown != home_avi_shown) {
+        if (home_avi_shown) {
+            u32 gap = now - home_avi_last_shown_tick;
+            if (gap > home_avi_max_gap) {
+                home_avi_max_gap = gap;
+            }
+        }
+        home_avi_shown = shown;
+        home_avi_last_shown_tick = now;
+    }
+    if (now - home_avi_fps_tick >= 1000U) {
+        u32 timing = bsp_video_deer_frame_timing();
+        printf("[HOME_AVI] shown=%u ms=%u gap_max=%u frame_ms=%u overlay_ms=%u\n",
+               shown - home_avi_fps_last, now - home_avi_fps_tick, home_avi_max_gap,
+               timing >> 16, timing & 0xffffU);
+        home_avi_fps_tick = now;
+        home_avi_fps_last = shown;
+        home_avi_max_gap = 0;
+    }
+}
+
+static void home_avi_process(void)
+{
+    if (!home_avi_started) {
+        if (!tft_rgb_video_acquire()) {
+            return;
+        }
+        if (!func_user_home_avi_overlay_prepare(func_cb.frm_main) || !bsp_video_deer_start()) {
+            printf("[HOME_AVI] JPEG sequence start failed\n");
+            home_avi_stop();
+            return;
+        }
+
+        home_avi_fps_tick = tick_get();
+        home_avi_fps_last = tft_rgb_video_latched();
+        home_avi_shown = home_avi_fps_last;
+        home_avi_last_shown_tick = home_avi_fps_tick;
+        home_avi_max_gap = 0;
+        home_avi_started = true;
+        printf("[HOME_AVI] 480x480 %u fps, JPEG sequence, overlay cache\n", HOME_DEER_FPS);
+    }
+
+    u32 now = tick_get();
+    home_avi_report(now);
+    if (home_avi_target) {
+        bsp_deer_status_t status = bsp_video_deer_status();
+        if (status == BSP_DEER_FAILED) {
+            home_avi_stop();
+            return;
+        }
+        if (status != BSP_DEER_READY ||
+            (home_avi_published && (s32)(now - home_avi_due) < 0)) {
+            return;
+        }
+
+        if (!tft_rgb_video_publish(home_avi_target)) {
+            return;
+        }
+        home_avi_target = NULL;
+        home_avi_advance_due(now);
+        if (!home_avi_published) {
+            home_avi_published = true;
+            printf("[HOME_AVI] first frame queued\n");
+        }
+    }
+
+    home_avi_target = tft_rgb_video_acquire();
+    if (home_avi_target && !bsp_video_deer_request(home_avi_target, compo_page_move_get_offset(&home_ptm))) {
+        printf("[HOME_AVI] frame request failed\n");
+        home_avi_stop();
+    }
+}
+#endif
+
 //主页功能事件处理
 static void func_clock_process(void)
 {
+#if HOME_AVI_ENABLED
+    if (home_avi_active) {
+        if (!sys_cb.gui_sleep_sta) {
+            compo_page_move_process(&home_ptm);
+            func_clock_page_update();
+        }
+        func_process();
+        if (!sys_cb.gui_sleep_sta) {
+            home_avi_process();
+        }
+        return;
+    }
+#endif
     compo_page_move_process(&home_ptm);     //控件跟手翻页 + 松手吸附
     func_clock_page_update();
     func_process();                          //刷新UI
@@ -218,11 +367,17 @@ void func_clock_enter(void)
 
     home_page_idx = 0;
     func_user_home_page_set(0);
+#if HOME_AVI_ENABLED
+    home_avi_start();
+#endif
 }
 
 //退出主页功能
 void func_clock_exit(void)
 {
+#if HOME_AVI_ENABLED
+    home_avi_stop();
+#endif
     func_cb.last = FUNC_CLOCK;
 }
 

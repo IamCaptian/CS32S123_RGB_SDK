@@ -12,7 +12,12 @@
 static tft_cb_t tft_cb;
 
 #if TFT_RGB_DOUBLE_BUFFER_TEST
-static u16 rgb_db_frame[2][GUI_SCREEN_WIDTH * GUI_SCREEN_HEIGHT]
+#if defined(UI_BUF_JPG_DEER_26_JPG)
+#define RGB_DB_FRAME_PREFIX_U16 32U
+#else
+#define RGB_DB_FRAME_PREFIX_U16 0U
+#endif
+static u16 rgb_db_frame[2][GUI_SCREEN_WIDTH * GUI_SCREEN_HEIGHT + RGB_DB_FRAME_PREFIX_U16]
     AT(.psram_buf.rgb_back) ALIGNED(64);
 
 typedef enum {
@@ -32,6 +37,59 @@ static u32 rgb_db_front;
 static volatile u32 rgb_db_scanning_next;
 static volatile u32 rgb_db_ready;
 static u32 rgb_db_render;
+
+#if defined(UI_BUF_JPG_DEER_26_JPG)
+static bool rgb_video_mode;
+
+bool tft_rgb_video_is_active(void)
+{
+    return rgb_video_mode;
+}
+static u32 rgb_video_latched;
+
+u32 tft_rgb_video_latched(void)
+{
+    return rgb_video_latched;
+}
+
+void tft_rgb_video_mode(bool enabled)
+{
+    if (enabled && !rgb_video_mode) {
+        rgb_video_latched = 0;
+    }
+    rgb_video_mode = enabled;
+}
+
+void *tft_rgb_video_acquire(void)
+{
+    if (!rgb_video_mode || rgb_db_state != RGB_DB_IDLE || !(LCDCON & BIT(16))) {
+        return NULL;
+    }
+
+    // Read ready first: the ISR can move it to scanning_next between these reads.
+    u32 ready = rgb_db_ready;
+    u32 pending = rgb_db_scanning_next;
+    u32 scanning = LCDADR;
+    for (u32 i = 0; i < sizeof(rgb_db_frames) / sizeof(rgb_db_frames[0]); i++) {
+        u32 frame = rgb_db_frames[i];
+        if (frame != rgb_db_front && frame != pending && frame != ready && frame != scanning) {
+            return (void *)frame;
+        }
+    }
+    return NULL;
+}
+
+bool tft_rgb_video_publish(void *frame)
+{
+    if (!rgb_video_mode || rgb_db_state != RGB_DB_IDLE || rgb_db_ready ||
+        !(LCDCON & BIT(16))) {
+        return false;
+    }
+
+    rgb_db_ready = (u32)frame;
+    return true;
+}
+#endif
 
 // PA14 receives the LCD VSYNC from PA5. TMR1 uses XOSC / 2.
 #define RGB_VSYNC_DELAY_US 16500U
@@ -189,8 +247,8 @@ static bool tft_rgb_in_flip_window(bool allow_short_wait)
 static void tft_rgb_double_buffer_start(void)
 {
     rgb_db_frames[0] = DMA_ADR(lcd_480_st7701s_drv.param.rgb_drv_param.refersh_dma_buf) | BIT(28);
-    rgb_db_frames[1] = DMA_ADR(rgb_db_frame[0]) | BIT(28);
-    rgb_db_frames[2] = DMA_ADR(rgb_db_frame[1]) | BIT(28);
+    rgb_db_frames[1] = DMA_ADR(&rgb_db_frame[0][RGB_DB_FRAME_PREFIX_U16]) | BIT(28);
+    rgb_db_frames[2] = DMA_ADR(&rgb_db_frame[1][RGB_DB_FRAME_PREFIX_U16]) | BIT(28);
     rgb_db_front = rgb_db_frames[0];
     rgb_db_scanning_next = 0;
     rgb_db_ready = 0;
@@ -222,8 +280,23 @@ static void tft_rgb_start_next_draw(void)
     }
 }
 
+//Render the active GUI form into a caller supplied RGB565 buffer (one shot).
+void tft_rgb_render_gui_to(void *buf)
+{
+    gpu_share_tft_init(false, true, buf, GUI_SCREEN_WIDTH);
+    gui_refresh();
+    os_gui_draw_force();
+    os_gui_draw_w4_done();
+}
+
 static void tft_rgb_try_submit(bool allow_short_wait)
 {
+#if defined(UI_BUF_JPG_DEER_26_JPG)
+    // AVI publishes only from the PA14-triggered TMR1 interrupt.
+    if (rgb_video_mode) {
+        return;
+    }
+#endif
     if (!rgb_db_ready || rgb_db_scanning_next ||
         !tft_rgb_in_flip_window(allow_short_wait)) {
         return;
@@ -249,6 +322,11 @@ void tft_rgb_double_buffer_poll(void)
     if (scanning_next && LCDADR == scanning_next) {
         rgb_db_front = scanning_next;
         rgb_db_scanning_next = 0;
+#if defined(UI_BUF_JPG_DEER_26_JPG)
+        if (rgb_video_mode) {
+            rgb_video_latched++;
+        }
+#endif
     }
 
     if (rgb_db_state == RGB_DB_DRAWN) {
@@ -259,6 +337,11 @@ void tft_rgb_double_buffer_poll(void)
 
     tft_rgb_try_submit(true);
 
+#if defined(UI_BUF_JPG_DEER_26_JPG)
+    if (rgb_video_mode) {
+        return;
+    }
+#endif
     if (rgb_db_state == RGB_DB_IDLE && (rgb_db_scanning_next || LCDADR == rgb_db_front)) {
         tft_rgb_start_next_draw();
     }

@@ -72,8 +72,13 @@ void func_process(void)
 #if TFT_RGB_DOUBLE_BUFFER_TEST
         tft_rgb_submit_before_gui();
 #endif
-        compo_update();                                     //更新组件
-        gui_process();                                      //刷新UI
+#if TFT_RGB_DOUBLE_BUFFER_TEST && defined(UI_BUF_JPG_DEER_26_JPG)
+        if (!tft_rgb_video_is_active())
+#endif
+        {
+            compo_update();                                 //更新组件
+            gui_process();                                  //刷新UI
+        }
 #if TFT_RGB_DOUBLE_BUFFER_TEST
         tft_rgb_double_buffer_poll();
 #endif
