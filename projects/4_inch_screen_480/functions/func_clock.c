@@ -159,9 +159,166 @@ static void func_clock_page_update(void)
     }
 }
 
+#if VIDEO_PLAY_EN && TFT_RGB_DOUBLE_BUFFER_TEST && defined(UI_BUF_JPG_DEER_26_JPG)
+#define HOME_AVI_ENABLED 1
+// 此值用于启动日志。实际帧率由 LCD 刷新和后台帧是否就绪决定。
+#define HOME_DEER_FPS    50U
+
+static bool home_avi_active;
+static bool home_avi_started;
+static void *home_avi_target;
+static u32 home_avi_fps_tick;
+static u32 home_avi_fps_last;
+static u32 home_avi_shown;
+static u32 home_avi_last_shown_tick;
+static u32 home_avi_max_gap;
+static u32 home_avi_queued;
+static u32 home_avi_queued_last;
+static struct {
+    u32 min_gap;
+    u32 gap_over_37;
+    u32 poll_batch;
+} home_avi_sync;
+
+static void home_avi_start(void)
+{
+    home_avi_active = true;
+    home_avi_started = false;
+    home_avi_queued = 0;
+    home_avi_target = NULL;
+    tft_rgb_video_mode(true);
+    // Match the system clock used by the measured overlay path.
+    sys_clk_set(SYS_192M);
+}
+
+static void home_avi_stop(void)
+{
+    if (!home_avi_active) {
+        return;
+    }
+
+    bsp_video_deer_stop();
+    func_user_home_avi_overlay_release();
+    home_avi_active = false;
+    home_avi_started = false;
+    home_avi_target = NULL;
+    tft_rgb_video_mode(false);
+    sys_clk_free(INDEX_USER1);
+}
+
+static void home_avi_report(u32 now)
+{
+    u32 shown = tft_rgb_video_latched();
+    if (shown != home_avi_shown) {
+        if (home_avi_shown && shown - home_avi_shown == 1U) {
+            u32 gap = now - home_avi_last_shown_tick;
+            if (!home_avi_sync.min_gap || gap < home_avi_sync.min_gap) {
+                home_avi_sync.min_gap = gap;
+            }
+            home_avi_max_gap = max(home_avi_max_gap, gap);
+            if (gap >= 38U) {
+                home_avi_sync.gap_over_37++;
+            }
+        } else if (shown - home_avi_shown > 1U) {
+            home_avi_sync.poll_batch++;
+        }
+        home_avi_shown = shown;
+        home_avi_last_shown_tick = now;
+    }
+    if (now - home_avi_fps_tick >= 1000U) {
+        u32 timing = bsp_video_deer_frame_timing();
+        u32 phases = bsp_video_deer_frame_phases();
+        u32 de_phases = bsp_video_deer_frame_de_phases();
+        u32 io_phases = bsp_video_deer_frame_io_phases();
+        u32 total_io = bsp_video_deer_frame_total_io();
+        printf("[HOME_AVI] shown=%u ms=%u gap_max=%u frame_ms=%u overlay_ms=%u prep_ms=%u de_ms=%u cache_ms=%u de_wait_ms=%u dma_prep=%u de_prep=%u\n",
+               shown - home_avi_fps_last, now - home_avi_fps_tick, home_avi_max_gap,
+               timing >> 16, timing & 0xffffU, phases >> 16, phases & 0xffffU,
+               de_phases >> 16, de_phases & 0xffffU, bsp_video_deer_frame_prep_overlap(),
+               bsp_video_deer_frame_de_overlap());
+        printf("[HOME_SYNC] poll_gap_ms=%u..%u queued=%u long=%u batch=%u jpeg_ms=%u write_ms=%u ready_ms=%u dma_jpeg=%u\n",
+               home_avi_sync.min_gap, home_avi_max_gap,
+               home_avi_queued - home_avi_queued_last, home_avi_sync.gap_over_37,
+               home_avi_sync.poll_batch, io_phases >> 16, io_phases & 0xffffU,
+               total_io >> 16, bsp_video_deer_frame_jpeg_overlap());
+        home_avi_queued_last = home_avi_queued;
+        memset(&home_avi_sync, 0, sizeof(home_avi_sync));
+        home_avi_fps_tick = now;
+        home_avi_fps_last = shown;
+        home_avi_max_gap = 0;
+    }
+}
+
+static void home_avi_process(void)
+{
+    if (!home_avi_started) {
+        if (!tft_rgb_video_acquire()) {
+            return;
+        }
+        if (!func_user_home_avi_overlay_prepare(func_cb.frm_main) || !bsp_video_deer_start()) {
+            printf("[HOME_AVI] JPEG sequence start failed\n");
+            home_avi_stop();
+            return;
+        }
+
+        home_avi_fps_tick = tick_get();
+        home_avi_fps_last = tft_rgb_video_latched();
+        home_avi_shown = home_avi_fps_last;
+        home_avi_last_shown_tick = home_avi_fps_tick;
+        home_avi_queued_last = 0;
+        memset(&home_avi_sync, 0, sizeof(home_avi_sync));
+        home_avi_max_gap = 0;
+        home_avi_started = true;
+        printf("[HOME_AVI] 480x480 %u fps, JPEG sequence, LCD paced\n", HOME_DEER_FPS);
+    }
+
+    u32 now = tick_get();
+    home_avi_report(now);
+    if (home_avi_target) {
+        bsp_deer_status_t status = bsp_video_deer_status();
+        if (status == BSP_DEER_FAILED) {
+            home_avi_stop();
+            return;
+        }
+        if (status != BSP_DEER_READY) {
+            return;
+        }
+        // 后台帧就绪后提前排队，由下一次 LCD 帧边界换帧。
+        // LCD 刷新率高于动画出帧率时，没有新帧就会继续显示上一帧。
+        // 若希望每次刷新都显示新帧，应使 LCD 刷新率与目标动画帧率匹配，且后台帧能按时就绪。
+        if (!tft_rgb_video_publish(home_avi_target)) {
+            return;
+        }
+        home_avi_target = NULL;
+        if (++home_avi_queued == 1U) {
+            printf("[HOME_AVI] first frame queued\n");
+        }
+    }
+
+    home_avi_target = tft_rgb_video_acquire();
+    if (home_avi_target && !bsp_video_deer_request(home_avi_target, compo_page_move_get_offset(&home_ptm))) {
+        printf("[HOME_AVI] frame request failed\n");
+        home_avi_stop();
+    }
+}
+#endif
+
 //主页功能事件处理
 static void func_clock_process(void)
 {
+#if HOME_AVI_ENABLED
+    if (home_avi_active) {
+        if (!sys_cb.gui_sleep_sta) {
+            compo_page_move_process(&home_ptm);
+            func_clock_page_update();
+        }
+        func_process();
+        if (!sys_cb.gui_sleep_sta) {
+            home_avi_process();
+        }
+        return;
+    }
+#endif
     compo_page_move_process(&home_ptm);     //控件跟手翻页 + 松手吸附
     func_clock_page_update();
     func_process();                          //刷新UI
@@ -218,11 +375,17 @@ void func_clock_enter(void)
 
     home_page_idx = 0;
     func_user_home_page_set(0);
+#if HOME_AVI_ENABLED
+    home_avi_start();
+#endif
 }
 
 //退出主页功能
 void func_clock_exit(void)
 {
+#if HOME_AVI_ENABLED
+    home_avi_stop();
+#endif
     func_cb.last = FUNC_CLOCK;
 }
 

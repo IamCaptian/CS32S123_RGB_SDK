@@ -12,7 +12,12 @@
 static tft_cb_t tft_cb;
 
 #if TFT_RGB_DOUBLE_BUFFER_TEST
-static u16 rgb_db_frame[2][GUI_SCREEN_WIDTH * GUI_SCREEN_HEIGHT]
+#if defined(UI_BUF_JPG_DEER_26_JPG)
+#define RGB_DB_FRAME_PREFIX_U16 32U
+#else
+#define RGB_DB_FRAME_PREFIX_U16 0U
+#endif
+static u16 rgb_db_frame[2][GUI_SCREEN_WIDTH * GUI_SCREEN_HEIGHT + RGB_DB_FRAME_PREFIX_U16]
     AT(.psram_buf.rgb_back) ALIGNED(64);
 
 typedef enum {
@@ -33,8 +38,71 @@ static volatile u32 rgb_db_scanning_next;
 static volatile u32 rgb_db_ready;
 static u32 rgb_db_render;
 
+typedef enum {
+    RGB_OVERLAY_IDLE,
+    RGB_OVERLAY_QUEUED,
+    RGB_OVERLAY_DRAWING,
+    RGB_OVERLAY_DONE,
+} rgb_overlay_state_t;
+
+static volatile rgb_overlay_state_t rgb_overlay_state;
+
+#if defined(UI_BUF_JPG_DEER_26_JPG)
+static bool rgb_video_mode;
+
+bool tft_rgb_video_is_active(void)
+{
+    return rgb_video_mode;
+}
+static u32 rgb_video_latched;
+
+u32 tft_rgb_video_latched(void)
+{
+    return rgb_video_latched;
+}
+
+void tft_rgb_video_mode(bool enabled)
+{
+    if (enabled && !rgb_video_mode) {
+        rgb_video_latched = 0;
+    }
+    rgb_video_mode = enabled;
+}
+
+void *tft_rgb_video_acquire(void)
+{
+    if (!rgb_video_mode || rgb_db_state != RGB_DB_IDLE || !(LCDCON & BIT(16))) {
+        return NULL;
+    }
+
+    // Read ready first: the ISR can move it to scanning_next between these reads.
+    u32 ready = rgb_db_ready;
+    u32 pending = rgb_db_scanning_next;
+    u32 scanning = LCDADR;
+    for (u32 i = 0; i < sizeof(rgb_db_frames) / sizeof(rgb_db_frames[0]); i++) {
+        u32 frame = rgb_db_frames[i];
+        if (frame != rgb_db_front && frame != pending && frame != ready && frame != scanning) {
+            return (void *)frame;
+        }
+    }
+    return NULL;
+}
+
+bool tft_rgb_video_publish(void *frame)
+{
+    if (!rgb_video_mode || rgb_db_state != RGB_DB_IDLE || rgb_db_ready ||
+        !(LCDCON & BIT(16))) {
+        return false;
+    }
+
+    rgb_db_ready = (u32)frame;
+    return true;
+}
+#endif
+
 // PA14 receives the LCD VSYNC from PA5. TMR1 uses XOSC / 2.
-#define RGB_VSYNC_DELAY_US 16500U
+// 帧周期 16.7ms(60Hz)，在帧结束前约 0.825 帧处开始轮询 LCDPEND 的翻转标志。
+#define RGB_VSYNC_DELAY_US 13750U
 #define RGB_VSYNC_POLL_US 40U
 #define RGB_VSYNC_POLL_COUNT 88U
 #define RGB_VSYNC_CAPTURE_US 150U
@@ -189,8 +257,8 @@ static bool tft_rgb_in_flip_window(bool allow_short_wait)
 static void tft_rgb_double_buffer_start(void)
 {
     rgb_db_frames[0] = DMA_ADR(lcd_480_st7701s_drv.param.rgb_drv_param.refersh_dma_buf) | BIT(28);
-    rgb_db_frames[1] = DMA_ADR(rgb_db_frame[0]) | BIT(28);
-    rgb_db_frames[2] = DMA_ADR(rgb_db_frame[1]) | BIT(28);
+    rgb_db_frames[1] = DMA_ADR(&rgb_db_frame[0][RGB_DB_FRAME_PREFIX_U16]) | BIT(28);
+    rgb_db_frames[2] = DMA_ADR(&rgb_db_frame[1][RGB_DB_FRAME_PREFIX_U16]) | BIT(28);
     rgb_db_front = rgb_db_frames[0];
     rgb_db_scanning_next = 0;
     rgb_db_ready = 0;
@@ -222,8 +290,39 @@ static void tft_rgb_start_next_draw(void)
     }
 }
 
+// Wait for this queued draw, even when the GUI worker has not started it yet.
+bool tft_rgb_render_gui_to(void *buf)
+{
+    if (rgb_db_state != RGB_DB_IDLE || rgb_overlay_state != RGB_OVERLAY_IDLE) {
+        return false;
+    }
+
+    gpu_share_tft_init(false, true, buf, GUI_SCREEN_WIDTH);
+    gui_refresh();
+    rgb_overlay_state = RGB_OVERLAY_QUEUED;
+    u32 start = tick_get();
+    os_gui_draw_force();
+
+    while (rgb_overlay_state != RGB_OVERLAY_DONE && tick_get() - start < 160U) {
+        os_task_sleep(1);
+    }
+
+    bool completed = rgb_overlay_state == RGB_OVERLAY_DONE;
+    rgb_overlay_state = RGB_OVERLAY_IDLE;
+    if (!completed) {
+        printf("[HOME_AVI] overlay GPU draw callback timeout\n");
+    }
+    return completed;
+}
+
 static void tft_rgb_try_submit(bool allow_short_wait)
 {
+#if defined(UI_BUF_JPG_DEER_26_JPG)
+    // AVI publishes only from the PA14-triggered TMR1 interrupt.
+    if (rgb_video_mode) {
+        return;
+    }
+#endif
     if (!rgb_db_ready || rgb_db_scanning_next ||
         !tft_rgb_in_flip_window(allow_short_wait)) {
         return;
@@ -249,6 +348,11 @@ void tft_rgb_double_buffer_poll(void)
     if (scanning_next && LCDADR == scanning_next) {
         rgb_db_front = scanning_next;
         rgb_db_scanning_next = 0;
+#if defined(UI_BUF_JPG_DEER_26_JPG)
+        if (rgb_video_mode) {
+            rgb_video_latched++;
+        }
+#endif
     }
 
     if (rgb_db_state == RGB_DB_DRAWN) {
@@ -259,6 +363,11 @@ void tft_rgb_double_buffer_poll(void)
 
     tft_rgb_try_submit(true);
 
+#if defined(UI_BUF_JPG_DEER_26_JPG)
+    if (rgb_video_mode) {
+        return;
+    }
+#endif
     if (rgb_db_state == RGB_DB_IDLE && (rgb_db_scanning_next || LCDADR == rgb_db_front)) {
         tft_rgb_start_next_draw();
     }
@@ -380,6 +489,9 @@ void tft_frame_start(void)
 
     tft_cb.flag_in_frame = true;
 #if TFT_RGB_DOUBLE_BUFFER_TEST
+    if (rgb_overlay_state == RGB_OVERLAY_QUEUED) {
+        rgb_overlay_state = RGB_OVERLAY_DRAWING;
+    }
     if (rgb_db_state == RGB_DB_REQUEST) {
         rgb_db_state = RGB_DB_DRAWING;
     }
@@ -405,6 +517,9 @@ void tft_frame_end(void)
         LCDSPIBAUD = tft_cb.despi_baud;
     }
 #if TFT_RGB_DOUBLE_BUFFER_TEST
+    if (rgb_overlay_state == RGB_OVERLAY_DRAWING) {
+        rgb_overlay_state = RGB_OVERLAY_DONE;
+    }
     if (rgb_db_state == RGB_DB_DRAWING) {
         rgb_db_state = RGB_DB_DRAWN;
     }

@@ -326,6 +326,12 @@ void tft_te_isr(void);
 #if TFT_RGB_DOUBLE_BUFFER_TEST
 void tft_rgb_submit_before_gui(void);
 void tft_rgb_double_buffer_poll(void);
+void tft_rgb_video_mode(bool enabled);
+bool tft_rgb_video_is_active(void);
+void *tft_rgb_video_acquire(void);
+bool tft_rgb_video_publish(void *frame);
+u32 tft_rgb_video_latched(void);
+bool tft_rgb_render_gui_to(void *buf);
 #endif
 
 #endif

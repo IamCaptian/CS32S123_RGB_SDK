@@ -165,81 +165,165 @@
 #define UI_LEN_JPG_1_JPG                           0xb01f
 
 #define UI_BUF_JPG_DEER_01_JPG                     UI_ADDR_BASE(0x33f894)
-#define UI_LEN_JPG_DEER_01_JPG                     0x7782
+#define UI_LEN_JPG_DEER_01_JPG                     0x49ac
 
-#define UI_BUF_JPG_DEER_02_JPG                     UI_ADDR_BASE(0x347016)
-#define UI_LEN_JPG_DEER_02_JPG                     0x7786
+#define UI_BUF_JPG_DEER_02_JPG                     UI_ADDR_BASE(0x344240)
+#define UI_LEN_JPG_DEER_02_JPG                     0x4726
 
-#define UI_BUF_JPG_DEER_03_JPG                     UI_ADDR_BASE(0x34e79c)
-#define UI_LEN_JPG_DEER_03_JPG                     0x7940
+#define UI_BUF_JPG_DEER_03_JPG                     UI_ADDR_BASE(0x348966)
+#define UI_LEN_JPG_DEER_03_JPG                     0x498f
 
-#define UI_BUF_JPG_DEER_04_JPG                     UI_ADDR_BASE(0x3560dc)
-#define UI_LEN_JPG_DEER_04_JPG                     0x788d
+#define UI_BUF_JPG_DEER_04_JPG                     UI_ADDR_BASE(0x34d2f5)
+#define UI_LEN_JPG_DEER_04_JPG                     0x45d5
 
-#define UI_BUF_JPG_DEER_05_JPG                     UI_ADDR_BASE(0x35d969)
-#define UI_LEN_JPG_DEER_05_JPG                     0x78e2
+#define UI_BUF_JPG_DEER_05_JPG                     UI_ADDR_BASE(0x3518ca)
+#define UI_LEN_JPG_DEER_05_JPG                     0x49a9
 
-#define UI_BUF_JPG_DEER_06_JPG                     UI_ADDR_BASE(0x36524b)
-#define UI_LEN_JPG_DEER_06_JPG                     0x7575
+#define UI_BUF_JPG_DEER_06_JPG                     UI_ADDR_BASE(0x356273)
+#define UI_LEN_JPG_DEER_06_JPG                     0x4578
 
-#define UI_BUF_JPG_DEER_07_JPG                     UI_ADDR_BASE(0x36c7c0)
-#define UI_LEN_JPG_DEER_07_JPG                     0x78e3
+#define UI_BUF_JPG_DEER_07_JPG                     UI_ADDR_BASE(0x35a7eb)
+#define UI_LEN_JPG_DEER_07_JPG                     0x480b
 
-#define UI_BUF_JPG_DEER_08_JPG                     UI_ADDR_BASE(0x3740a3)
-#define UI_LEN_JPG_DEER_08_JPG                     0x7c69
+#define UI_BUF_JPG_DEER_08_JPG                     UI_ADDR_BASE(0x35eff6)
+#define UI_LEN_JPG_DEER_08_JPG                     0x44ee
 
-#define UI_BUF_JPG_DEER_09_JPG                     UI_ADDR_BASE(0x37bd0c)
-#define UI_LEN_JPG_DEER_09_JPG                     0x73db
+#define UI_BUF_JPG_DEER_09_JPG                     UI_ADDR_BASE(0x3634e4)
+#define UI_LEN_JPG_DEER_09_JPG                     0x4689
 
-#define UI_BUF_JPG_DEER_10_JPG                     UI_ADDR_BASE(0x3830e7)
-#define UI_LEN_JPG_DEER_10_JPG                     0x6a07
+#define UI_BUF_JPG_DEER_10_JPG                     UI_ADDR_BASE(0x367b6d)
+#define UI_LEN_JPG_DEER_10_JPG                     0x447a
 
-#define UI_BUF_JPG_DEER_11_JPG                     UI_ADDR_BASE(0x389aee)
-#define UI_LEN_JPG_DEER_11_JPG                     0x7cb2
+#define UI_BUF_JPG_DEER_11_JPG                     UI_ADDR_BASE(0x36bfe7)
+#define UI_LEN_JPG_DEER_11_JPG                     0x43b6
 
-#define UI_BUF_JPG_DEER_12_JPG                     UI_ADDR_BASE(0x3917a0)
-#define UI_LEN_JPG_DEER_12_JPG                     0x84aa
+#define UI_BUF_JPG_DEER_12_JPG                     UI_ADDR_BASE(0x37039d)
+#define UI_LEN_JPG_DEER_12_JPG                     0x450d
 
-#define UI_BUF_JPG_DEER_13_JPG                     UI_ADDR_BASE(0x399c4a)
-#define UI_LEN_JPG_DEER_13_JPG                     0x848f
+#define UI_BUF_JPG_DEER_13_JPG                     UI_ADDR_BASE(0x3748aa)
+#define UI_LEN_JPG_DEER_13_JPG                     0x44b9
 
-#define UI_BUF_JPG_DEER_14_JPG                     UI_ADDR_BASE(0x3a20d9)
-#define UI_LEN_JPG_DEER_14_JPG                     0x868d
+#define UI_BUF_JPG_DEER_14_JPG                     UI_ADDR_BASE(0x378d63)
+#define UI_LEN_JPG_DEER_14_JPG                     0x45c4
 
-#define UI_BUF_JPG_DEER_15_JPG                     UI_ADDR_BASE(0x3aa766)
-#define UI_LEN_JPG_DEER_15_JPG                     0x82ed
+#define UI_BUF_JPG_DEER_15_JPG                     UI_ADDR_BASE(0x37d327)
+#define UI_LEN_JPG_DEER_15_JPG                     0x4761
 
-#define UI_BUF_JPG_DEER_16_JPG                     UI_ADDR_BASE(0x3b2a53)
-#define UI_LEN_JPG_DEER_16_JPG                     0x885c
+#define UI_BUF_JPG_DEER_16_JPG                     UI_ADDR_BASE(0x381a88)
+#define UI_LEN_JPG_DEER_16_JPG                     0x4721
 
-#define UI_BUF_JPG_DEER_17_JPG                     UI_ADDR_BASE(0x3bb2af)
-#define UI_LEN_JPG_DEER_17_JPG                     0x8a29
+#define UI_BUF_JPG_DEER_17_JPG                     UI_ADDR_BASE(0x3861a9)
+#define UI_LEN_JPG_DEER_17_JPG                     0x43a4
 
-#define UI_BUF_JPG_DEER_18_JPG                     UI_ADDR_BASE(0x3c3cd8)
-#define UI_LEN_JPG_DEER_18_JPG                     0x8c0f
+#define UI_BUF_JPG_DEER_18_JPG                     UI_ADDR_BASE(0x38a54d)
+#define UI_LEN_JPG_DEER_18_JPG                     0x4228
 
-#define UI_BUF_JPG_DEER_19_JPG                     UI_ADDR_BASE(0x3cc8e7)
-#define UI_LEN_JPG_DEER_19_JPG                     0x8f97
+#define UI_BUF_JPG_DEER_19_JPG                     UI_ADDR_BASE(0x38e775)
+#define UI_LEN_JPG_DEER_19_JPG                     0x3e02
 
-#define UI_BUF_JPG_DEER_20_JPG                     UI_ADDR_BASE(0x3d587e)
-#define UI_LEN_JPG_DEER_20_JPG                     0x98cc
+#define UI_BUF_JPG_DEER_20_JPG                     UI_ADDR_BASE(0x392577)
+#define UI_LEN_JPG_DEER_20_JPG                     0x3eb4
 
-#define UI_BUF_JPG_DEER_21_JPG                     UI_ADDR_BASE(0x3df14a)
-#define UI_LEN_JPG_DEER_21_JPG                     0x9e11
+#define UI_BUF_JPG_DEER_21_JPG                     UI_ADDR_BASE(0x39642b)
+#define UI_LEN_JPG_DEER_21_JPG                     0x4481
 
-#define UI_BUF_JPG_DEER_22_JPG                     UI_ADDR_BASE(0x3e8f5b)
-#define UI_LEN_JPG_DEER_22_JPG                     0x9d74
+#define UI_BUF_JPG_DEER_22_JPG                     UI_ADDR_BASE(0x39a8ac)
+#define UI_LEN_JPG_DEER_22_JPG                     0x4894
 
-#define UI_BUF_JPG_DEER_23_JPG                     UI_ADDR_BASE(0x3f2ccf)
-#define UI_LEN_JPG_DEER_23_JPG                     0x9537
+#define UI_BUF_JPG_DEER_23_JPG                     UI_ADDR_BASE(0x39f140)
+#define UI_LEN_JPG_DEER_23_JPG                     0x49b5
 
-#define UI_BUF_JPG_DEER_24_JPG                     UI_ADDR_BASE(0x3fc206)
-#define UI_LEN_JPG_DEER_24_JPG                     0x88e0
+#define UI_BUF_JPG_DEER_24_JPG                     UI_ADDR_BASE(0x3a3af5)
+#define UI_LEN_JPG_DEER_24_JPG                     0x4d47
 
-#define UI_BUF_JPG_DEER_25_JPG                     UI_ADDR_BASE(0x404ae6)
-#define UI_LEN_JPG_DEER_25_JPG                     0x7a53
+#define UI_BUF_JPG_DEER_25_JPG                     UI_ADDR_BASE(0x3a883c)
+#define UI_LEN_JPG_DEER_25_JPG                     0x4cad
 
-#define UI_BUF_JPG_DEER_26_JPG                     UI_ADDR_BASE(0x40c539)
-#define UI_LEN_JPG_DEER_26_JPG                     0x719c
+#define UI_BUF_JPG_DEER_26_JPG                     UI_ADDR_BASE(0x3ad4e9)
+#define UI_LEN_JPG_DEER_26_JPG                     0x4df3
+
+#define UI_BUF_JPG_DEER_27_JPG                     UI_ADDR_BASE(0x3b22dc)
+#define UI_LEN_JPG_DEER_27_JPG                     0x4c07
+
+#define UI_BUF_JPG_DEER_28_JPG                     UI_ADDR_BASE(0x3b6ee3)
+#define UI_LEN_JPG_DEER_28_JPG                     0x5172
+
+#define UI_BUF_JPG_DEER_29_JPG                     UI_ADDR_BASE(0x3bc055)
+#define UI_LEN_JPG_DEER_29_JPG                     0x4a70
+
+#define UI_BUF_JPG_DEER_30_JPG                     UI_ADDR_BASE(0x3c0ac5)
+#define UI_LEN_JPG_DEER_30_JPG                     0x4c50
+
+#define UI_BUF_JPG_DEER_31_JPG                     UI_ADDR_BASE(0x3c5715)
+#define UI_LEN_JPG_DEER_31_JPG                     0x4b88
+
+#define UI_BUF_JPG_DEER_32_JPG                     UI_ADDR_BASE(0x3ca29d)
+#define UI_LEN_JPG_DEER_32_JPG                     0x4e90
+
+#define UI_BUF_JPG_DEER_33_JPG                     UI_ADDR_BASE(0x3cf12d)
+#define UI_LEN_JPG_DEER_33_JPG                     0x5095
+
+#define UI_BUF_JPG_DEER_34_JPG                     UI_ADDR_BASE(0x3d41c2)
+#define UI_LEN_JPG_DEER_34_JPG                     0x4dda
+
+#define UI_BUF_JPG_DEER_35_JPG                     UI_ADDR_BASE(0x3d8f9c)
+#define UI_LEN_JPG_DEER_35_JPG                     0x4f51
+
+#define UI_BUF_JPG_DEER_36_JPG                     UI_ADDR_BASE(0x3ddeed)
+#define UI_LEN_JPG_DEER_36_JPG                     0x4fcd
+
+#define UI_BUF_JPG_DEER_37_JPG                     UI_ADDR_BASE(0x3e2eba)
+#define UI_LEN_JPG_DEER_37_JPG                     0x510c
+
+#define UI_BUF_JPG_DEER_38_JPG                     UI_ADDR_BASE(0x3e7fc6)
+#define UI_LEN_JPG_DEER_38_JPG                     0x50d3
+
+#define UI_BUF_JPG_DEER_39_JPG                     UI_ADDR_BASE(0x3ed099)
+#define UI_LEN_JPG_DEER_39_JPG                     0x50bb
+
+#define UI_BUF_JPG_DEER_40_JPG                     UI_ADDR_BASE(0x3f2154)
+#define UI_LEN_JPG_DEER_40_JPG                     0x5435
+
+#define UI_BUF_JPG_DEER_41_JPG                     UI_ADDR_BASE(0x3f7589)
+#define UI_LEN_JPG_DEER_41_JPG                     0x553c
+
+#define UI_BUF_JPG_DEER_42_JPG                     UI_ADDR_BASE(0x3fcac5)
+#define UI_LEN_JPG_DEER_42_JPG                     0x568e
+
+#define UI_BUF_JPG_DEER_43_JPG                     UI_ADDR_BASE(0x402153)
+#define UI_LEN_JPG_DEER_43_JPG                     0x56b9
+
+#define UI_BUF_JPG_DEER_44_JPG                     UI_ADDR_BASE(0x40780c)
+#define UI_LEN_JPG_DEER_44_JPG                     0x5619
+
+#define UI_BUF_JPG_DEER_45_JPG                     UI_ADDR_BASE(0x40ce25)
+#define UI_LEN_JPG_DEER_45_JPG                     0x582f
+
+#define UI_BUF_JPG_DEER_46_JPG                     UI_ADDR_BASE(0x412654)
+#define UI_LEN_JPG_DEER_46_JPG                     0x53c9
+
+#define UI_BUF_JPG_DEER_47_JPG                     UI_ADDR_BASE(0x417a1d)
+#define UI_LEN_JPG_DEER_47_JPG                     0x54d5
+
+#define UI_BUF_JPG_DEER_48_JPG                     UI_ADDR_BASE(0x41cef2)
+#define UI_LEN_JPG_DEER_48_JPG                     0x4e93
+
+#define UI_BUF_JPG_DEER_49_JPG                     UI_ADDR_BASE(0x421d85)
+#define UI_LEN_JPG_DEER_49_JPG                     0x4e6c
+
+#define UI_BUF_JPG_DEER_50_JPG                     UI_ADDR_BASE(0x426bf1)
+#define UI_LEN_JPG_DEER_50_JPG                     0x490d
+
+#define UI_BUF_JPG_DEER_51_JPG                     UI_ADDR_BASE(0x42b4fe)
+#define UI_LEN_JPG_DEER_51_JPG                     0x4a4d
+
+#define UI_BUF_JPG_DEER_52_JPG                     UI_ADDR_BASE(0x42ff4b)
+#define UI_LEN_JPG_DEER_52_JPG                     0x4366
+
+#define UI_BUF_JPG_DEER_53_JPG                     UI_ADDR_BASE(0x4342b1)
+#define UI_LEN_JPG_DEER_53_JPG                     0x4667
+
+#define UI_BUF_JPG_DEER_54_JPG                     UI_ADDR_BASE(0x438918)
+#define UI_LEN_JPG_DEER_54_JPG                     0x4461
 
 #endif

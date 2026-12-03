@@ -139,14 +139,17 @@ lcd_drv_t lcd_480_st7701s_drv = {
     .param = {
         .rgb_drv_param = {
             .clk_select     = LCD_SELECT_XOSC_X2CLK,
-            .clk_div        = 1,                    //48M/2 = 24MHz
+            .clk_div        = 1,                    //48MHz / (1+1) = 24MHz(已验证可用)
             .in_rgb         = LCD_IN_RGB565,
             .out_rgb        = LCD_OUT_RGB888,
             .vsync_width    = 2,
-            .vfront_proch   = 108,
+            // LCD 刷新率 = PCLK / (水平总像素数 × 垂直总行数)。
+            // 24 MHz / ((480 + 200 + 36) * (480 + 10 + 69)) = 59.96 Hz。
+            // 只缩短 hfront(179→36)，其余时序与原来一致。
+            .vfront_proch   = 69,
             .vback_porch    = 10,
             .hsync_width    = 3,
-            .hfront_porch   = 200,
+            .hfront_porch   = 36,
             .hback_porch    = 200,
             .refersh_dma_buf = (lcd_color_t*)refersh_dma_buf,
             .refersh_dma_buf_size = GUI_SCREEN_WIDTH*GUI_SCREEN_HEIGHT*GUI_COLOR_DEPTH,

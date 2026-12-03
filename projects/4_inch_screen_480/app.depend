@@ -4931,7 +4931,7 @@
 	"include.h"
 	"ab_common.h"
 
-1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\header\include.h
+1795763701 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\header\include.h
 	"global.h"
 	"xcfg.h"
 	"config.h"
@@ -4945,6 +4945,7 @@
 	"res.h"
 	"ui.h"
 	"ui_external.h"
+	"ui_compat.h"
 
 1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\header\global.h
 	<stddef.h>
@@ -5115,7 +5116,7 @@
 
 1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\libs\api_src.h
 
-1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\libs\api_video.h
+1796260153 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\libs\api_video.h
 	"include.h"
 
 1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\libs\api_photo_view.h
@@ -5342,7 +5343,7 @@
 
 1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_image_sensor\bsp_image_sensor.h
 
-1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_play.h
+1796290756 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_play.h
 
 1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_recode.h
 
@@ -5475,7 +5476,7 @@
 
 1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\components\compo_gif.h
 
-1795655674 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\tft\tft.h
+1796289813 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\tft\tft.h
 	"tft_drv.h"
 
 1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\tft\tft_drv.h
@@ -6348,7 +6349,7 @@
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_spp.c
 	"include.h"
 
-1795405385 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_sys.c
+1795664393 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_sys.c
 	"include.h"
 
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_uart.c
@@ -6361,14 +6362,18 @@
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_vbat.c
 	"include.h"
 
-1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_photo_view.c
+1796185454 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_photo_view.c
 	"include.h"
 
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_take_photo.c
 	"include.h"
 
-1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_play.c
+1796289813 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_play.c
 	"include.h"
+	"api_gpdma.h"
+	"api_jpeg.h"
+	"rt_thread.h"
+	"functions/user_ui/func_user_home.h"
 
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_recode.c
 	"include.h"
@@ -6447,7 +6452,7 @@
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\components\compo_listbox.c
 	"include.h"
 
-1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\components\compo_move_ctr.c
+1796185454 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\components\compo_move_ctr.c
 	"include.h"
 
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\components\compo_number.c
@@ -6505,7 +6510,7 @@
 
 1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\ctp\axs5106\gd9853_g2538b_axs5106_v01_03_20231106_app.h
 
-1795600310 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\ctp\ctp.c
+1796185454 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\ctp\ctp.c
 	"include.h"
 
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\ctp\ctp_chsc6x.c
@@ -6517,7 +6522,7 @@
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\ctp\ctp_cst9217.c
 	"include.h"
 
-1795654372 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\ctp\ctp_jd9261t.c
+1796185454 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\ctp\ctp_jd9261t.c
 	"include.h"
 
 1795405391 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\gui.c
@@ -6535,7 +6540,7 @@
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\tft\oled_466_icna3310b.c
 	"include.h"
 
-1795658539 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\tft\tft.c
+1796289813 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\tft\tft.c
 	"include.h"
 
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\tft\tft_240_st7789_i80.c
@@ -6550,7 +6555,7 @@
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\tft\tft_480_st7283_srgb.c
 	"include.h"
 
-1795485691 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\tft\tft_480_st7701s_prgb.c
+1796289813 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\tft\tft_480_st7701s_prgb.c
 	"include.h"
 
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\gui\tft\tft_800_st7265_prgb.c
@@ -6582,7 +6587,7 @@
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\libs\strong_sco.c
 	"include.h"
 
-1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\libs\strong_symbol.c
+1796089601 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\libs\strong_symbol.c
 	"include.h"
 
 1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\platform\modules\awk_map\awk_fs.c
@@ -8102,4 +8107,730 @@
 
 1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\ram.ld
 	"config.h"
+
+1795662288 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\xcfg.h
+	"Output/bin/xcfg.h"
+
+1796290926 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\output\bin\xcfg.h
+
+1796202263 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\config.h
+	"config_define.h"
+	"config_extra.h"
+
+1795600310 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func.h
+	"common/msgbox.h"
+	"common/listbox.h"
+	"common/rotary.h"
+	"common/func_switching.h"
+	"func_clock.h"
+	"func_bt.h"
+	"common/func_idle.h"
+	"common/func_lowpwr.h"
+	"common/func_manage.h"
+	"common/func_update.h"
+	"func_bt_dut.h"
+	"func_music.h"
+	"func_usbdev.h"
+	"func_recorder.h"
+	"func_fmrx.h"
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\msgbox.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\listbox.h
+	"include.h"
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\rotary.h
+	"include.h"
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_switching.h
+	"include.h"
+	"func_switching3d.h"
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_switching3d.h
+	"include.h"
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_bt.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_idle.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_lowpwr.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_manage.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_update.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_bt_dut.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_music.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_usbdev.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_recorder.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_fmrx.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\i18n\lang.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\plugin\plugin.h
+	"user_halt.h"
+	"multi_lang.h"
+	"bt_call.h"
+	"port_ctp.h"
+	"port_sd.h"
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\plugin\user_halt.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\plugin\multi_lang.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\plugin\bt_call.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\port\port_ctp.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\port\port_sd.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\res.h
+
+1796283911 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\ui.h
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\ui_external.h
+
+1796132050 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\ui_compat.h
+	"ui.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\config.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_bt_update.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_idle.c
+	"include.h"
+	"func.h"
+	"func_idle.h"
+	"bsp_led.h"
+
+1796185454 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_lowpwr.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_manage.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_ota_ui.c
+	"include.h"
+	"func.h"
+	"func_idle.h"
+	"bsp_led.h"
+
+1795656054 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_switching.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_switching3d.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_update.c
+	"include.h"
+	"func.h"
+	"func_update.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\listbox.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\msgbox.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\rotary.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\sfunc_bt_ota.c
+	"include.h"
+	"func.h"
+	"func_bt.h"
+
+1795762207 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_activity.c
+	"include.h"
+	"func.h"
+	"user_ui/func_user_scene.h"
+
+1795762190 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_scene.h
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_address_book.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_alarm_clock.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_alarm_clock_sub_edit.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_alarm_clock_sub_repeat.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_alarm_clock_sub_set.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_altitude.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_bird.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_blood_oxygen.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_blood_pressure.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_bloodsugar.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_breathe.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_bt.c
+	"include.h"
+	"func.h"
+	"func_bt.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_bt_call.c
+	"include.h"
+	"func.h"
+	"func_bt.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_bt_dut.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_bt_ring.c
+	"include.h"
+	"func.h"
+	"func_bt.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_calculator.c
+	"include.h"
+	"func.h"
+	"func_calculator_alg.h"
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_calculator_alg.h
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_calculator_alg.c
+	"include.h"
+	"func_calculator_alg.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_calendar.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_call.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_call_mgr.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_call_sub_dial.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_call_sub_record.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_camera.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_charge.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_butterfly.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_compass.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_cube.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_fish.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_hourglass.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_preview.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_sub_card.c
+	"include.h"
+	"func.h"
+	"func_clock.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_sub_dropdown.c
+	"include.h"
+	"func.h"
+	"func_clock.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_sub_pullup.c
+	"include.h"
+	"func.h"
+	"func_clock.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_sub_rotary.c
+	"include.h"
+	"func.h"
+	"func_clock.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_sub_side.c
+	"include.h"
+	"func.h"
+	"func_clock.h"
+
+1795658205 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_sub_sidebar.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_time_map.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_windmill.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_compass.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_compo_select.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_compo_select_sub.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_debug_info.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_disturd_config.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_emit_list.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_findphone.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_flashlight.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_fmrx.c
+	"include.h"
+	"func.h"
+	"func_fmrx.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_game.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_game_tetris.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_game_tetris_over.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_game_tetris_start.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_gif.c
+	"include.h"
+	"func.h"
+
+1795762591 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_heartrate.c
+	"include.h"
+	"func.h"
+	"user_ui/func_user_device.h"
+
+1795762568 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_device.h
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_light.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_map.c
+	"include.h"
+	"func.h"
+	"awk_pr.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu.h
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu_sub_cum_sudoku.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu_sub_disk.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu_sub_football.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu_sub_grid.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu_sub_hexagon.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu_sub_honeycomb.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu_sub_kaleidoscope.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu_sub_list.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu_sub_ring.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu_sub_skyrer.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu_sub_sudoku.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menu_sub_waterfall.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_menustyle.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_message.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_modem_call.c
+	"include.h"
+	"func.h"
+	"func_bt.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_modem_ring.c
+	"include.h"
+	"func.h"
+	"func_bt.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_music.c
+	"include.h"
+	"func.h"
+	"func_music.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_music_source.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_passwod_sub_disp.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_password_sub_select.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_photo_view.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_recorder.c
+	"include.h"
+	"func.h"
+	"func_recorder.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_scan.c
+	"func.h"
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting_sub_about.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting_sub_about_4g.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting_sub_disturd.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting_sub_dousing.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting_sub_language.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting_sub_menu_navigation.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting_sub_off.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting_sub_password.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting_sub_restart.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting_sub_rstfy.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting_sub_sav.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting_sub_time.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_setting_sub_wrist.c
+	"include.h"
+	"func.h"
+
+1795762956 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_sleep.c
+	"include.h"
+	"func.h"
+	"user_ui/func_user_ac.h"
+
+1795762937 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_ac.h
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_smartstack.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_sport.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_sport_config.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_sport_sub_run.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_sport_switching.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_stopwatch.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_stopwatch_sub_record.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_style.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_take_photo.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_time_sub_custom.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_timer.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_usbdev.c
+	"include.h"
+	"func.h"
+	"func_usbdev.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_video_play.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_video_recode.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_video_showlist.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_voice.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_volume.c
+	"include.h"
+	"func.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_weather.c
+	"include.h"
+	"func.h"
+
+1795762947 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_ac.c
+	"include.h"
+	"func_user_ac.h"
+
+1795762578 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_device.c
+	"include.h"
+	"func_user_device.h"
+
+1795762197 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_scene.c
+	"include.h"
+	"func_user_scene.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\i18n\lang.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\i18n\lang_en.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\i18n\lang_zh.c
+	"include.h"
+
+1795664751 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\main.c
+	"include.h"
+
+1794470870 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\output\bin\app.xm
+	"config.h"
+
+1794470870 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\output\bin\download.xm
+
+1794470870 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\output\bin\my_ui\0gpu\gpu.bin
+
+1794470870 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\output\bin\res.xm
+
+1794472459 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\output\bin\xcfg.xm
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\plugin\bt_call.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\plugin\eq_table.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\plugin\multi_lang.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\plugin\plugin.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\port\port_key.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\port\port_mute.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\port\port_sd.c
+	"include.h"
+
+1795154802 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\port\port_update.c
+	"include.h"
+
+1796185454 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\ram.ld
+	"config.h"
+
+1796289813 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func.c
+	"include.h"
+	"func_menu.h"
+	"func_tbl.h"
+
+1795154802 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_tbl.h
+
+1796289813 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_home.c
+	"include.h"
+	"func_user_home.h"
+	"api_gpdma.h"
+	<stdint.h>
+
+1796289813 e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_home.h
+	"include.h"
+
+1796289813 source:e:\working record\2026.11.23 海盈支持\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock.c
+	"include.h"
+	"func.h"
+	"func_clock.h"
+	"user_ui/func_user_home.h"
 
