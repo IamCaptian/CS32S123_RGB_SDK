@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 /**
- * @brief 初始化 UART1 (TX=PB0, RX=PB1, 9600, 8N1)
+ * @brief 初始化高速串口 HSUT0 (TX=PB1, RX=PB0, 9600, 8N1)
  */
 void user_uart1_init(void);
 
@@ -20,7 +20,7 @@ void user_uart1_init(void);
 void user_uart1_transmit(unsigned char *buf, int len);
 
 /**
- * @brief UART1 读取接口, 从接收环形缓冲读取数据
+ * @brief 读取接口, 从高速串口接收 FIFO 读取数据
  * @param buf 存放读取数据的缓冲
  * @param len 期望读取的字节数
  * @return 实际读取到的字节数

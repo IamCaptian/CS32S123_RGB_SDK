@@ -64,6 +64,7 @@
 			<Add directory="../../platform/bsp/bsp_image_sensor" />
 			<Add directory="../../platform/bsp/bsp_fs" />
 			<Add directory="../../platform/bsp/bsp_record" />
+			<Add directory="../../seawin_expand/hooch_driver" />
 		</Compiler>
 		<Linker>
 			<Add option="-T$(TARGET_OBJECT_DIR)ram.o" />
@@ -1458,6 +1459,18 @@
 		<Unit filename="ui_external.h" />
 		<Unit filename="ui_compat.h" />
 		<Unit filename="xcfg.h" />
+		<Unit filename="../../seawin_expand/hooch_driver/hooch_uart1_driver.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../seawin_expand/hooch_driver/hooch_uart1_driver.h" />
+		<Unit filename="../../seawin_expand/hooch_driver/hooch_ir_tx_driver.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../seawin_expand/hooch_driver/hooch_ir_tx_driver.h" />
+		<Unit filename="../../seawin_expand/hooch_driver/hooch_uart2_driver.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../seawin_expand/hooch_driver/hooch_uart2_driver.h" />
 		<Extensions />
 	</Project>
 </CodeBlocks_project_file>

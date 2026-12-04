@@ -52,7 +52,6 @@ static void timer3pwm_isr(void)
         s_flag = 1;
         GPIOASET = BIT(IR_TX_PORT);
     }
-
 #else
     if (dat_len && dat_index <= dat_len) {
         if (ir_level_sta) {

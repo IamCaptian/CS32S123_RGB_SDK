@@ -161,8 +161,10 @@ static void func_clock_page_update(void)
 
 #if VIDEO_PLAY_EN && TFT_RGB_DOUBLE_BUFFER_TEST && defined(UI_BUF_JPG_DEER_26_JPG)
 #define HOME_AVI_ENABLED 1
-// 此值用于启动日志。实际帧率由 LCD 刷新和后台帧是否就绪决定。
+//此值用于启动日志。实际帧率由 LCD 刷新和后台帧是否就绪决定。
 #define HOME_DEER_FPS    50U
+//屏幕帧率调试打印开关: 0=关闭 [HOME_AVI]/[HOME_SYNC] 每秒统计打印
+#define HOME_AVI_LOG_EN  0
 
 static bool home_avi_active;
 static bool home_avi_started;
@@ -226,6 +228,7 @@ static void home_avi_report(u32 now)
         home_avi_last_shown_tick = now;
     }
     if (now - home_avi_fps_tick >= 1000U) {
+#if HOME_AVI_LOG_EN
         u32 timing = bsp_video_deer_frame_timing();
         u32 phases = bsp_video_deer_frame_phases();
         u32 de_phases = bsp_video_deer_frame_de_phases();
@@ -241,6 +244,7 @@ static void home_avi_report(u32 now)
                home_avi_queued - home_avi_queued_last, home_avi_sync.gap_over_37,
                home_avi_sync.poll_batch, io_phases >> 16, io_phases & 0xffffU,
                total_io >> 16, bsp_video_deer_frame_jpeg_overlap());
+#endif //HOME_AVI_LOG_EN
         home_avi_queued_last = home_avi_queued;
         memset(&home_avi_sync, 0, sizeof(home_avi_sync));
         home_avi_fps_tick = now;

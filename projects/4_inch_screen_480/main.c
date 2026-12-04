@@ -1,4 +1,100 @@
 #include "include.h"
+#include "hooch_uart1_driver.h"
+#include "hooch_uart2_driver.h"
+
+#define UART_HELLO_TASK_STACK       1024
+#define UART_HELLO_TASK_PRIORITY    29          //可用范围 15~29, 数值越小优先级越高
+#define UART_HELLO_INTERVAL_MS      1000
+
+#define UART_RX_TASK_STACK          1024
+#define UART_RX_TASK_PRIORITY       29
+#define UART_RX_POLL_MS             5
+
+//用静态线程(栈放在 .bss), 避免 os_thread_create 从 OS 堆分配栈
+//OS 堆不够时会打印 "no more space: 400, 0" 并 halt(8102)
+static struct os_thread uart_hello_thread;
+static u8 uart_hello_stack[UART_HELLO_TASK_STACK] ALIGNED(16);
+static struct os_thread uart_rx_thread;
+static u8 uart_rx_stack[UART_RX_TASK_STACK] ALIGNED(16);
+
+//每秒在 UART1(TX=PB0) 和 UART2(TX=PB8) 上各发一次 helloworld
+static void uart_hello_task(void *param)
+{
+    unsigned char msg[] = "helloworld\r\n";
+
+    (void)param;
+
+    while (1) {
+        user_uart1_transmit(msg, sizeof(msg) - 1);
+        user_uart2_transmit(msg, sizeof(msg) - 1);
+
+        //诊断: UART2(PB8/PB9) 每秒打印一次 RX 中断计数和 UART1 寄存器
+        //cnt 不再增长时, 看 RXEN(bit7)/RXIE(bit2) 是否还是 1、RXPND(bit9) 是否一直为 1
+        printf("[UART2] cnt=%d last_len=%d con=%08x cpnd=%08x\n",
+               (int)user_uart2_get_rx_isr_cnt(),
+               (int)user_uart2_get_rx_isr_last_len(),
+               UART1CON, UART1CPND);
+
+        os_task_sleep(UART_HELLO_INTERVAL_MS);
+    }
+}
+
+static void uart_hello_task_create(void)
+{
+    if (os_thread_init(&uart_hello_thread, "uart_hello", uart_hello_task, NULL,
+                       uart_hello_stack, sizeof(uart_hello_stack),
+                       UART_HELLO_TASK_PRIORITY, 10) != OS_EOK) {
+        printf("uart hello task init failed\n");
+        return;
+    }
+    os_thread_startup(&uart_hello_thread);
+}
+
+//轮询两路串口收到的数据, 从调试口(PB3)打印出来
+static void uart_rx_task(void *param)
+{
+    unsigned char buf[64];
+    int n;
+    u32 tick = 0;
+
+    (void)param;
+
+    while (1) {
+        n = user_uart1_read(buf, sizeof(buf));
+        if (n > 0) {
+            //临时诊断: 读完后 FIFO 剩余计数/CON 状态, 确认数据是否真的出队
+            printf("[HSUT RX %d] fifo=%d con=%08x ", n, (int)HSUT0FIFOCNT, HSUT0CON);
+            print_r(buf, n);
+        }
+
+        n = user_uart2_read(buf, sizeof(buf));
+        if (n > 0) {
+            printf("[UART1 RX %d] ", n);
+            print_r(buf, n);
+        }
+
+        //临时诊断: 每秒打印一次 HSUT 寄存器, 发送数据时观察哪一位在变
+        if (++tick >= (1000 / UART_RX_POLL_MS)) {
+            tick = 0;
+            printf("[HSUT REG] con=%08x cpnd=%08x baud=%08x rxalv=%d rxadr=%08x fifo=%d\n",
+                   HSUT0CON, HSUT0CPND, HSUT0BAUD,
+                   (int)HSUT0RXCNT, HSUT0RXADR, (int)HSUT0FIFOCNT);
+        }
+
+        os_task_sleep(UART_RX_POLL_MS);
+    }
+}
+
+static void uart_rx_task_create(void)
+{
+    if (os_thread_init(&uart_rx_thread, "uart_rx", uart_rx_task, NULL,
+                       uart_rx_stack, sizeof(uart_rx_stack),
+                       UART_RX_TASK_PRIORITY, 10) != OS_EOK) {
+        printf("uart rx task init failed\n");
+        return;
+    }
+    os_thread_startup(&uart_rx_thread);
+}
 
 const uint8_t *bt_rf_get_inq_param(void)
 {
@@ -106,6 +202,11 @@ int main(void)
 #endif //ASR_STACK_EN
 
     bsp_sys_init();
+    user_uart1_init();                          //高速串口 HSUT0: TX=PB1, RX=PB0, 9600
+    user_uart2_init(1);                         //UART1外设: TX=PB8, RX=PB9, 9600
+                                                //mode 必须为 1: 这版 SDK 的 uart_init 要求 rx_isr 非空
+    uart_hello_task_create();
+    uart_rx_task_create();
 #if (GUI_SELECT == GUI_LCD_480_ST7701S) && BUCK_MODE_EN && XCFG_BUCK_MODE_EN
     // Allow RGB to stabilize before enabling BUCK.
     WDT_CLR();

@@ -13,6 +13,13 @@ static u8   s_uart2_ring[UART2_RING_SIZE];
 static volatile u16 s_uart2_head = 0;
 static volatile u16 s_uart2_tail = 0;
 
+//诊断用: 中断次数和最近一次中断收到的字节数, 由上层任务打印
+static volatile u32 s_uart2_isr_cnt = 0;
+static volatile u32 s_uart2_isr_last_len = 0;
+
+//uart_init 会检查 rx_isr 必须是非空且位于 RAM(地址小于 flash 起始),
+//否则直接返回错误、串口不会使能, 之后发送没有波形
+AT(.com_text.uart2)
 static void user_uart2_rx_isr(uint8_t *buf, uint32_t len)
 {
     uint32_t i;
@@ -20,6 +27,10 @@ static void user_uart2_rx_isr(uint8_t *buf, uint32_t len)
     if (buf == NULL) {
         return;
     }
+
+    //诊断: 记录进中断的次数与本次长度
+    s_uart2_isr_cnt++;
+    s_uart2_isr_last_len = len;
 
     for (i = 0; i < len; i++) {
         u16 next = (u16)((s_uart2_head + 1) % UART2_RING_SIZE);
@@ -33,6 +44,7 @@ static void user_uart2_rx_isr(uint8_t *buf, uint32_t len)
 void user_uart2_init(unsigned char mode)
 {
     uart_t uart;
+    Err_Uart ret;
 
     memset(&uart, 0, sizeof(uart));
     uart.type   = UART_TYPE_1;
@@ -44,9 +56,25 @@ void user_uart2_init(unsigned char mode)
         uart.rx_isr = user_uart2_rx_isr;
         s_uart2_head = 0;
         s_uart2_tail = 0;
+        s_uart2_isr_cnt = 0;
+        s_uart2_isr_last_len = 0;
     }
 
-    uart_init(&uart);
+    ret = uart_init(&uart);
+    //诊断: 确认初始化是否成功(失败时 RX 不会被使能, 中断也不会来)
+    printf("[UART2] init mode=%d ret=%d con=%08x\n", mode, (int)ret, UART1CON);
+}
+
+/* 诊断用: 返回 RX 中断进入次数, 0 表示从未进过中断 */
+u32 user_uart2_get_rx_isr_cnt(void)
+{
+    return s_uart2_isr_cnt;
+}
+
+/* 诊断用: 返回最近一次中断收到的字节数 */
+u32 user_uart2_get_rx_isr_last_len(void)
+{
+    return s_uart2_isr_last_len;
 }
 
 void user_uart2_transmit(unsigned char *buf, int len)
