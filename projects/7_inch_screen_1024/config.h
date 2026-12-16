@@ -199,10 +199,10 @@
  * Module    : 触摸驱动配置
  *****************************************************************************/
 #define CTP_SELECT                      CTP_GT911                 //CTP Select
-// 7寸屏 GT911 轴向与屏幕相反: 水平方向来自原始Y, 垂直方向来自原始X
-// 需要交换XY并按原始量程缩放; 若滑动方向相反可调整 X/Y_REVERSE
-#define GT911_XY_SWAP                   1
-#define GT911_X_REVERSE                 0
+// 7寸屏 GT911 原始X对应屏幕水平方向、原始Y对应垂直方向, 不做XY交换
+// 仅按原始量程缩放到屏幕分辨率; 若滑动方向相反可调整 X/Y_REVERSE
+#define GT911_XY_SWAP                   0
+#define GT911_X_REVERSE                 1
 #define GT911_Y_REVERSE                 0
 #define PORT_CTP_SCL                    IO_PA8
 #define PORT_CTP_SDA                    IO_PA9
