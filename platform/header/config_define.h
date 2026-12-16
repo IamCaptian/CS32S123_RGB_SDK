@@ -47,6 +47,8 @@
 #define GUI_LCD_800_ST7265              (DISPLAY_LCD | 0x01)                    //lcd 800*480
 #define GUI_LCD_480_ST7283              (DISPLAY_LCD | 0x02)                    //lcd 480*272
 #define GUI_LCD_480_ST7701S             (DISPLAY_LCD | 0x03)                    //lcd 480*480 RGB565
+#define GUI_LCD_1024_600_OTP            (DISPLAY_LCD | 0x04)                    //lcd 1024*600 RGB565 (7寸 OTP)
+#define GUI_LCD_800_480_OTP             (DISPLAY_LCD | 0x05)                    //lcd 800*480 RGB565 (7寸 OTP, 沿用1024时序)
 
 #define CTP_NO                          0
 #define CTP_CST8X                       1
@@ -55,6 +57,7 @@
 #define CTP_AXS152x                     4
 #define CTP_CST9217                     5
 #define CTP_JD9261T                     6
+#define CTP_GT911                       7
 
 /*****************************************************************************
  * Module    : FLASH大小定义

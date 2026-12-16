@@ -31,6 +31,9 @@ bool ctp_jd9261t_init(void);
 void ctp_jd9261t_readkick(void);
 u8 ctp_jd9261t_get_point(s32 *x, s32 *y);
 
+bool ctp_gt911_init(void);
+u8 ctp_gt911_poll_read(u8 *press, s32 *x, s32 *y);
+
 bool ctp_get_kick_status(void);
 
 //tp中断在支付宝iic通信时先关中断
@@ -41,4 +44,5 @@ i2c_t *ctp_iic_reg_get(void);
 
 bool ctp_is_touch(void);
 void ctp_debug_print(void);
+void ctp_poll(void);
 #endif

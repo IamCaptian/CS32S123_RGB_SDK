@@ -2457,7 +2457,7 @@
 	"include.h"
 	"ab_common.h"
 
-1795154802 d:\cs32s123_rgb_sdk\platform\header\include.h
+1795763701 d:\cs32s123_rgb_sdk\platform\header\include.h
 	"global.h"
 	"xcfg.h"
 	"config.h"
@@ -2471,6 +2471,7 @@
 	"res.h"
 	"ui.h"
 	"ui_external.h"
+	"ui_compat.h"
 
 1795154802 d:\cs32s123_rgb_sdk\platform\header\global.h
 	<stddef.h>
@@ -2503,10 +2504,10 @@
 	"config_define.h"
 	"config_extra.h"
 
-1795155862 d:\cs32s123_rgb_sdk\platform\header\config_define.h
+1797226854 d:\cs32s123_rgb_sdk\platform\header\config_define.h
 	"config_define.h"
 
-1795155864 d:\cs32s123_rgb_sdk\platform\header\config_extra.h
+1797226854 d:\cs32s123_rgb_sdk\platform\header\config_extra.h
 
 1795154802 d:\cs32s123_rgb_sdk\platform\header\io_def.h
 	"global.h"
@@ -2641,7 +2642,7 @@
 
 1795154802 d:\cs32s123_rgb_sdk\platform\libs\api_src.h
 
-1795154802 d:\cs32s123_rgb_sdk\platform\libs\api_video.h
+1796260153 d:\cs32s123_rgb_sdk\platform\libs\api_video.h
 	"include.h"
 
 1795154802 d:\cs32s123_rgb_sdk\platform\libs\api_photo_view.h
@@ -2868,7 +2869,7 @@
 
 1795154802 d:\cs32s123_rgb_sdk\platform\bsp\bsp_image_sensor\bsp_image_sensor.h
 
-1795154802 d:\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_play.h
+1796290756 d:\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_play.h
 
 1795154802 d:\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_recode.h
 
@@ -3001,7 +3002,7 @@
 
 1795154802 d:\cs32s123_rgb_sdk\platform\gui\components\compo_gif.h
 
-1795655674 d:\cs32s123_rgb_sdk\platform\gui\tft\tft.h
+1797226854 d:\cs32s123_rgb_sdk\platform\gui\tft\tft.h
 	"tft_drv.h"
 
 1795154802 d:\cs32s123_rgb_sdk\platform\gui\tft\tft_drv.h
@@ -3314,7 +3315,7 @@
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_halt.c
 
-1795154802 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_huart.c
+1796372905 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_huart.c
 	"include.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_hw_timer.c
@@ -3887,14 +3888,18 @@
 1795154802 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_vbat.c
 	"include.h"
 
-1795154802 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_photo_view.c
+1796185454 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_photo_view.c
 	"include.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_take_photo.c
 	"include.h"
 
-1795154802 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_play.c
+1796290756 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_play.c
 	"include.h"
+	"api_gpdma.h"
+	"api_jpeg.h"
+	"rt_thread.h"
+	"functions/user_ui/func_user_home.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_recode.c
 	"include.h"
@@ -3973,7 +3978,7 @@
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\components\compo_listbox.c
 	"include.h"
 
-1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\components\compo_move_ctr.c
+1796185454 source:d:\cs32s123_rgb_sdk\platform\gui\components\compo_move_ctr.c
 	"include.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\components\compo_number.c
@@ -4031,7 +4036,7 @@
 
 1795154802 d:\cs32s123_rgb_sdk\platform\gui\ctp\axs5106\gd9853_g2538b_axs5106_v01_03_20231106_app.h
 
-1795600310 source:d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp.c
+1796185454 source:d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp.c
 	"include.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp_chsc6x.c
@@ -4043,10 +4048,10 @@
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp_cst9217.c
 	"include.h"
 
-1795654372 source:d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp_jd9261t.c
+1796185454 source:d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp_jd9261t.c
 	"include.h"
 
-1795405391 source:d:\cs32s123_rgb_sdk\platform\gui\gui.c
+1796374749 source:d:\cs32s123_rgb_sdk\platform\gui\gui.c
 	"include.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\rotate_disp\rotate_disp.c
@@ -4061,7 +4066,7 @@
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\tft\oled_466_icna3310b.c
 	"include.h"
 
-1795658539 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft.c
+1797226854 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft.c
 	"include.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_240_st7789_i80.c
@@ -4076,7 +4081,7 @@
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_480_st7283_srgb.c
 	"include.h"
 
-1795485691 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_480_st7701s_prgb.c
+1796300895 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_480_st7701s_prgb.c
 	"include.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_800_st7265_prgb.c
@@ -4108,7 +4113,7 @@
 1795154802 source:d:\cs32s123_rgb_sdk\platform\libs\strong_sco.c
 	"include.h"
 
-1795154802 source:d:\cs32s123_rgb_sdk\platform\libs\strong_symbol.c
+1796089601 source:d:\cs32s123_rgb_sdk\platform\libs\strong_symbol.c
 	"include.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\modules\awk_map\awk_fs.c
@@ -4238,7 +4243,7 @@
 1795154802 source:d:\cs32s123_rgb_sdk\platform\modules\ws_air\air\ir_data_parse.c
 	"asr_config.h"
 
-1795154802 source:d:\cs32s123_rgb_sdk\platform\modules\ws_air\air\isd_pwm_ir_send.c
+1796379943 source:d:\cs32s123_rgb_sdk\platform\modules\ws_air\air\isd_pwm_ir_send.c
 	"asr_config.h"
 	"bsp_hw_timer.h"
 
@@ -7409,9 +7414,9 @@
 1795662288 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\xcfg.h
 	"Output/bin/xcfg.h"
 
-1795763069 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\output\bin\xcfg.h
+1797227663 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\output\bin\xcfg.h
 
-1795747579 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\config.h
+1797227660 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\config.h
 	"config_define.h"
 	"config_extra.h"
 
@@ -7490,7 +7495,7 @@
 
 1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\res.h
 
-1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\ui.h
+1796283911 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\ui.h
 
 1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\ui_external.h
 
@@ -7507,7 +7512,7 @@
 	"func_idle.h"
 	"bsp_led.h"
 
-1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_lowpwr.c
+1796185454 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\common\func_lowpwr.c
 	"include.h"
 	"func.h"
 
@@ -7656,13 +7661,13 @@
 	"include.h"
 	"func.h"
 
-1795762028 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock.c
+1796365640 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock.c
 	"include.h"
 	"func.h"
 	"func_clock.h"
 	"user_ui/func_user_home.h"
 
-1795759644 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_home.h
+1796289813 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_home.h
 	"include.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_clock_butterfly.c
@@ -7779,7 +7784,7 @@
 	"include.h"
 	"func.h"
 
-1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_gif.c
+1797227171 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_gif.c
 	"include.h"
 	"func.h"
 
@@ -8050,9 +8055,11 @@
 	"include.h"
 	"func_user_device.h"
 
-1795759651 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_home.c
+1796289813 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_home.c
 	"include.h"
 	"func_user_home.h"
+	"api_gpdma.h"
+	<stdint.h>
 
 1795762197 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_scene.c
 	"include.h"
@@ -8067,8 +8074,10 @@
 1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\i18n\lang_zh.c
 	"include.h"
 
-1795664751 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\main.c
+1797226854 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\main.c
 	"include.h"
+	"hooch_uart1_driver.h"
+	"hooch_uart2_driver.h"
 
 1794470870 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\output\bin\app.xm
 	"config.h"
@@ -8105,7 +8114,7 @@
 1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\port\port_update.c
 	"include.h"
 
-1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\ram.ld
+1797227171 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\ram.ld
 	"config.h"
 
 1795662288 e:\working record\2026.11.23 º£Ó¯Ö§³Ö\cs32s123_rgb_sdk\projects\4_inch_screen_480\xcfg.h
@@ -8833,4 +8842,48 @@
 	"func.h"
 	"func_clock.h"
 	"user_ui/func_user_home.h"
+
+1796132050 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\ui_compat.h
+	"ui.h"
+
+1796641956 source:d:\cs32s123_rgb_sdk\seawin_expand\hooch_driver\hooch_ir_tx_driver.c
+	"include.h"
+	"hooch_ir_tx_driver.h"
+
+1796641952 d:\cs32s123_rgb_sdk\seawin_expand\hooch_driver\hooch_ir_tx_driver.h
+
+1796373880 source:d:\cs32s123_rgb_sdk\seawin_expand\hooch_driver\hooch_uart1_driver.c
+	"include.h"
+	"hooch_uart1_driver.h"
+
+1796369758 d:\cs32s123_rgb_sdk\seawin_expand\hooch_driver\hooch_uart1_driver.h
+	<stdint.h>
+
+1796365823 source:d:\cs32s123_rgb_sdk\seawin_expand\hooch_driver\hooch_uart2_driver.c
+	"include.h"
+	"hooch_uart2_driver.h"
+
+1796364068 d:\cs32s123_rgb_sdk\seawin_expand\hooch_driver\hooch_uart2_driver.h
+	<stdint.h>
+
+1796289813 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func.c
+	"include.h"
+	"func_menu.h"
+	"func_tbl.h"
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_tbl.h
+
+1795762956 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\func_sleep.c
+	"include.h"
+	"func.h"
+	"user_ui/func_user_ac.h"
+
+1795762937 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_ac.h
+	"include.h"
+
+1795762947 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\functions\user_ui\func_user_ac.c
+	"include.h"
+	"func_user_ac.h"
+
+1794470870 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\output\bin\my_ui\0gpu\gpu.bin
 

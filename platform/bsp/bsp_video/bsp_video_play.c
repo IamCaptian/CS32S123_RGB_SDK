@@ -3,6 +3,10 @@
 #include "api_jpeg.h"
 #include "rt_thread.h"
 
+// GIF 界面(func_gif.c)直接引用 disp_buf；VIDEO_PLAY_EN 关闭时也要提供这块整屏缓冲
+#if !VIDEO_PLAY_EN
+u8 disp_buf[GUI_SCREEN_WIDTH * GUI_SCREEN_HEIGHT * 2] AT(.psram_buf.disp);
+#endif
 
 #if VIDEO_PLAY_EN
 

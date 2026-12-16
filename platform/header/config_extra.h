@@ -92,6 +92,13 @@
 #elif (GUI_SELECT == GUI_LCD_480_ST7701S)
     #define GUI_SCREEN_WIDTH                480
     #define GUI_SCREEN_HEIGHT               480
+#elif (GUI_SELECT == GUI_LCD_1024_600_OTP)
+    // 参考厂家1024x600测试配置: 按1023宽驱动(1024宽时GPU绘制异常/看门狗复位)
+    #define GUI_SCREEN_WIDTH                1023
+    #define GUI_SCREEN_HEIGHT               600
+#elif (GUI_SELECT == GUI_LCD_800_480_OTP)
+    #define GUI_SCREEN_WIDTH                800
+    #define GUI_SCREEN_HEIGHT               480
 #elif (GUI_SELECT == GUI_OLED_368_ST7801N)
     #define GUI_SCREEN_WIDTH                368
     #define GUI_SCREEN_HEIGHT               448
@@ -138,7 +145,7 @@
 #define TFT_LCD_SRGB_GROUP              (3<<28)
 #define TFT_LCD_PRGB_GROUP              (5<<28)
 
-#if (GUI_SELECT == GUI_LCD_800_ST7265) || (GUI_SELECT == GUI_LCD_480_ST7701S)
+#if (GUI_SELECT == GUI_LCD_800_ST7265) || (GUI_SELECT == GUI_LCD_480_ST7701S) || (GUI_SELECT == GUI_LCD_1024_600_OTP) || (GUI_SELECT == GUI_LCD_800_480_OTP)
 #define PORT_TFT_LCD_GROUP_NUM          TFT_LCD_PRGB_GROUP
 #elif (GUI_SELECT == GUI_LCD_480_ST7283)
 #define PORT_TFT_LCD_GROUP_NUM          TFT_LCD_SRGB_GROUP
@@ -158,6 +165,8 @@
     #define TP_IIC_ADDR                     0x5A
 #elif (CTP_SELECT == CTP_JD9261T)
     #define TP_IIC_ADDR                     0x68
+#elif (CTP_SELECT == CTP_GT911)
+    #define TP_IIC_ADDR                     0x5D                //GT911 7bit地址(对应8bit地址0xBA/0xBB, 复位时INT拉低选0x5D)
 #endif
 
 #ifndef MODEM_CAT1_EN

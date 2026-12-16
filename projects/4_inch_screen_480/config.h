@@ -179,7 +179,7 @@
 #define PORT_TFT_LCD_SCL                IO_PA4
 
 //ST7701S RGB屏: 面板初始化用3-wire SPI引脚(临时占用PA15/PB7/PB5/PB6, 按实际硬件修改)
-#define PORT_LCD_RST                    IO_PB5
+#define PORT_LCD_RST                    IO_PB11
 #define PORT_LCD_SPI_CS                 IO_PA15
 #define PORT_LCD_SPI_SCL                IO_PB7
 #define PORT_LCD_SPI_SDA                IO_PB6

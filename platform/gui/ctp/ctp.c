@@ -1,5 +1,9 @@
 #include "include.h"
 #if CTP_SELECT != CTP_NO
+// GT911 驱动直接编入 ctp.c, 避免新增文件未同步到所有工程文件时链接不到
+#if (CTP_SELECT == CTP_GT911)
+#include "ctp_gt911.c"
+#endif
 
 #define TRACE_EN                0
 
@@ -71,6 +75,8 @@ void ctp_int_isr(void)
         ctp_cst9217_readkick();
 #elif (CTP_SELECT == CTP_JD9261T)
         ctp_jd9261t_readkick();
+#elif (CTP_SELECT == CTP_GT911)
+        // GT911 由 ctp_poll 在主循环阻塞轮询读取, 这里只清端口中断标志
 #endif
     }
 }
@@ -255,6 +261,8 @@ void ctp_isr(void)
        if(press == 0x5A){
             return;
        }
+#elif (CTP_SELECT == CTP_GT911)
+       press = 0;
 #endif
         if (press) {
             if (ctp_cb.flag_last) {
@@ -283,6 +291,65 @@ void ctp_isr(void)
 bool ctp_is_touch(void)
 {
     return (ctp_cb.sta != CTP_STA_IDLE);
+}
+
+#if (CTP_SELECT == CTP_GT911)
+//上报一帧TP报文(线程上下文, 逻辑与原ctp_isr一致)
+AT(.com_text.ctp)
+static void ctp_point_update(u8 press, s32 x, s32 y)
+{
+    s32 last_x = ctp_cb.x;
+    s32 last_y = ctp_cb.y;
+
+    ctp_cb.x = x;
+    ctp_cb.y = y;
+    if (press) {
+        if (ctp_cb.flag_last) {
+            ctp_cb.last_dx = ctp_cb.x - last_x;
+            ctp_cb.last_dy = ctp_cb.y - last_y;
+        } else {
+            ctp_cb.flag_last = true;
+            ctp_cb.last_dx = 0;
+            ctp_cb.last_dy = 0;
+        }
+    } else {
+        ctp_cb.flag_last = false;
+    }
+#if CTP_SUPPORT_COVER
+    if ((ctp_cb.x == -1)) {
+        msg_enqueue(MSG_CTP_COVER);                             //盖手
+    }
+#endif
+    ctp_msg_deal(press);
+}
+#endif
+
+//主循环轮询TP(GT911: 阻塞读取状态/坐标, 不依赖INT边沿和IIC中断)
+void ctp_poll(void)
+{
+#if (CTP_SELECT == CTP_GT911)
+    static u32 last_poll_tick;
+    static u32 last_status_tick;
+    u8 press;
+    s32 x, y;
+    u32 now = tick_get();
+    bool int_low;
+
+    if (!tick_check_expire(last_poll_tick, 3)) {
+        return;                                         //3ms内不重复读IIC
+    }
+    last_poll_tick = now;
+
+    int_low = !bsp_gpio_get_sta(PORT_CTP_INT);
+    if (!int_low && !tick_check_expire(last_status_tick, 8)) {
+        return;                                         //INT高电平时最多8ms查一次状态
+    }
+    last_status_tick = now;
+
+    if (ctp_gt911_poll_read(&press, &x, &y)) {
+        ctp_point_update(press, x, y);
+    }
+#endif
 }
 
 //调试用: 打印触摸坐标(按下/移动且坐标变化时打印, 50ms限频)
@@ -445,13 +512,17 @@ void ctp_init(void)
     res = ctp_cst9217_init();
 #elif (CTP_SELECT == CTP_JD9261T)
     res = ctp_jd9261t_init();
+#elif (CTP_SELECT == CTP_GT911)
+    res = ctp_gt911_init();
 #endif
     if (!res) {
         TRACE("CTP ERROR!\n");
         return;
     }
+#if (CTP_SELECT != CTP_GT911)
     sys_irq_init(IRQ_I2C_VECTOR, 0, ctp_isr);
     CTP_IIC->sfr->IICxCON0 |= BIT(1);                             //IIC INT EN
+#endif
 
     //INT信号中断
     port_irq_register(PORT_CTP_INT_VECTOR, ctp_int_isr);
@@ -549,4 +620,5 @@ point_t ctp_get_last_dxy(void) {point_t pt = {0}; return pt;}
 AT(.com_text.ctp)
 bool ctp_get_cur_point(s32 *sx, s32 *sy, s32 *x, s32 *y) {return false;}
 point_t ctp_get_rxy(widget_t *widget) {point_t pt = {0}; return pt;}
+void ctp_poll(void) {}
 #endif

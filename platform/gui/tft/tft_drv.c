@@ -713,6 +713,172 @@ void lcd_drv_io_deinit(lcd_drv_t *drv)
     }
 }
 
+/*===========================================================================
+ * RGB 时序打印（VS / HS）
+ *
+ * tft_rgb_timing_dump(): RGB 接口初始化完成后打印一次
+ *   - 把 LCDVPP / LCDHPP 拆回 VSW/VBP/VFP、HSW/HBP/HFP
+ *   - 按 DCLK 算出 HS 频率/周期/脉宽、VS 频率/周期/脉宽、DE 宽度
+ *
+ * tft_rgb_sync_probe(): 主循环里调用，每秒打印一次实测结果
+ *   - LCDPEND.LINE_CNT(bit25:16, 10bit) 在推进 => HS 正在输出
+ *   - 行号回卷（大 -> 小）                   => VS 正在输出
+ *   HS/VS 由同一个时序发生器产生，行号不动就说明 RGB 根本没在扫。
+ *===========================================================================*/
+static u32  rgb_sync_report_ms;
+static u32  rgb_sync_frames;
+static u32  rgb_sync_prev_line;
+static u32  rgb_sync_line_min;
+static u32  rgb_sync_line_max;
+static bool rgb_sync_started;
+
+// 与 lcd_drv_set_clk() 里的 pll_clk_tbl 保持一致(单位 MHz)
+static const u32 rgb_dclk_tbl_mhz[] = {24, 48, 589/2, 589/3, 576, 576/2};
+
+void tft_rgb_timing_dump(lcd_drv_t *drv)
+{
+    if (drv == NULL) {
+        return;
+    }
+    if (drv->io_type != LCD_IO_PRGB16 && drv->io_type != LCD_IO_SRGB8) {
+        return;
+    }
+
+    u32 clk_sel = drv->param.rgb_drv_param.clk_select;
+    if (clk_sel >= sizeof(rgb_dclk_tbl_mhz) / sizeof(rgb_dclk_tbl_mhz[0])) {
+        clk_sel = 0;
+    }
+
+    u32 vpp = LCDVPP;
+    u32 hpp = LCDHPP;
+    u32 vsw = vpp & 0xff, vbp = (vpp >> 8) & 0xff, vfp = (vpp >> 16) & 0xff;
+    u32 hsw = hpp & 0xff, hbp = (hpp >> 8) & 0xff, hfp = (hpp >> 16) & 0xff;
+    u32 ht  = GUI_SCREEN_WIDTH + hsw + hbp + hfp;
+    u32 vt  = GUI_SCREEN_HEIGHT + vsw + vbp + vfp;
+    u32 dclk_khz = rgb_dclk_tbl_mhz[clk_sel] * 1000
+                   / (drv->param.rgb_drv_param.clk_div + 1);
+    if (dclk_khz == 0 || ht == 0 || vt == 0) {
+        return;
+    }
+
+    u32 hs_hz_x100  = (u32)((unsigned long long)dclk_khz * 100000ull / ht);          // Hz*100
+    u32 hs_ns       = (u32)((unsigned long long)ht * 1000000ull / dclk_khz);        // 每行 ns
+    u32 hs_pulse_ns = (u32)((unsigned long long)hsw * 1000000ull / dclk_khz);       // HS 低电平 ns
+    u32 vs_hz_x100  = (u32)((unsigned long long)dclk_khz * 100000ull / (ht * vt));  // Hz*100
+    u32 vs_ns       = (u32)((unsigned long long)ht * vt * 1000ull / dclk_khz) * 1000;
+    u32 de_ns       = (u32)((unsigned long long)GUI_SCREEN_WIDTH * 1000000ull / dclk_khz);
+
+    printf("[RGB] CON=%08x VPP=%08x HPP=%08x SIZE=%08x STRD=%d\n",
+           (u32)LCDCON, (u32)LCDVPP, (u32)LCDHPP, (u32)LCDSIZE, (int)LCDSTRD);
+    printf("[RGB] DCLK=%u.%03uMHz  HT=%u clk  VT=%u line\n",
+           dclk_khz / 1000, dclk_khz % 1000, ht, vt);
+    printf("[RGB] HS: HSW=%u HBP=%u HFP=%u -> %u.%02ukHz, %uns/line, pulse %uns\n",
+           hsw, hbp, hfp, hs_hz_x100 / 100000, (hs_hz_x100 / 1000) % 100,
+           hs_ns, hs_pulse_ns);
+    printf("[RGB] VS: VSW=%u VBP=%u VFP=%u -> %u.%02uHz, %u.%03ums/frame, pulse %uns\n",
+           vsw, vbp, vfp, vs_hz_x100 / 100, vs_hz_x100 % 100,
+           vs_ns / 1000000, (vs_ns / 1000) % 1000, vsw * hs_ns);
+    printf("[RGB] DE: %u px = %uns/line\n", GUI_SCREEN_WIDTH, de_ns);
+
+    // 1024x600 OTP 屏由 main() 在系统初始化后延迟 kick，此时还没启动扫描
+    if (!(LCDCON & BIT(1))) {
+        printf("[RGB] kick deferred to late-boot\n");
+        return;
+    }
+
+    // kick 之后立刻采样 LCDPEND.LINE_CNT，确认 LCD 是否真的开始取行
+    u32 l0 = (LCDPEND >> 16) & 0x3ff;
+    u32 lmin = l0, lmax = l0;
+    for (u32 i = 0; i < 40; i++) {
+        delay_us(500);
+        u32 l = (LCDPEND >> 16) & 0x3ff;
+        if (l < lmin) {
+            lmin = l;
+        }
+        if (l > lmax) {
+            lmax = l;
+        }
+    }
+    printf("[RGB] after-kick LINE=%u..%u PEND=%08x %s\n",
+           lmin, lmax, (u32)LCDPEND, (lmax != lmin) ? "RUNNING" : "STALLED");
+}
+
+void tft_rgb_sync_probe(void)
+{
+    if (!(LCDCON & BIT(19))) {              // 不是 RGB 接口
+        return;
+    }
+
+    u32 now  = tick_get();
+
+#if !TFT_RGB_DOUBLE_BUFFER_TEST && (GUI_SELECT != GUI_LCD_800_480_OTP) && (GUI_SELECT != GUI_LCD_1024_600_OTP)
+    // 单缓冲直刷：这块屏的 RGB 不会自动续帧，需要软件按刷新周期重新 kick
+    // (800x480/1024x600 OTP 屏由定时器或自动刷新模式续帧, 这里不再重复 kick)
+    static u32 rgb_auto_kick_ms;
+    static u8  rgb_auto_kick_cnt;
+    if ((u32)(now - rgb_auto_kick_ms) >= 18) {
+        rgb_auto_kick_ms = now;
+        LCDCON |= BIT(1);
+        rgb_auto_kick_cnt++;
+        if (rgb_auto_kick_cnt == 1) {
+            printf("[RGB] auto-kick start\n");
+        }
+    }
+#endif
+
+    u32 line = (LCDPEND >> 16) & 0x3ff;     // LINE_CNT: bit25:16, 10bit
+
+    if (!rgb_sync_started) {
+        rgb_sync_started   = true;
+        rgb_sync_report_ms = now;
+        rgb_sync_prev_line = line;
+        rgb_sync_line_min  = line;
+        rgb_sync_line_max  = line;
+        return;
+    }
+
+    if (line < rgb_sync_prev_line) {
+        rgb_sync_frames++;                  // 行号回卷 = 一个 VS 周期
+    }
+    if (line < rgb_sync_line_min) {
+        rgb_sync_line_min = line;
+    }
+    if (line > rgb_sync_line_max) {
+        rgb_sync_line_max = line;
+    }
+    rgb_sync_prev_line = line;
+
+    if ((u32)(now - rgb_sync_report_ms) < 1000) {
+        return;
+    }
+
+    u32 ms = now - rgb_sync_report_ms;
+    if (ms == 0) {
+        ms = 1;
+    }
+
+    u32 vpp = LCDVPP;
+    u32 vsw = vpp & 0xff, vbp = (vpp >> 8) & 0xff, vfp = (vpp >> 16) & 0xff;
+    u32 vt = GUI_SCREEN_HEIGHT + vsw + vbp + vfp;
+
+    u32 vs_x100 = (u32)((unsigned long long)rgb_sync_frames * 100000ull / ms);
+    u32 hs_x100 = (u32)((unsigned long long)vs_x100 * vt / 1000ull);   // kHz*100
+
+    printf("[RGB-SYNC] VS=%u.%02uHz HS=%u.%02ukHz LINE=%u..%u %s\n",
+           vs_x100 / 100, vs_x100 % 100,
+           hs_x100 / 100, hs_x100 % 100,
+           rgb_sync_line_min, rgb_sync_line_max,
+           (rgb_sync_frames && rgb_sync_line_max > rgb_sync_line_min) ? "OK" : "NO-SIGNAL");
+    printf("[RGB-REG] CON=%08x PEND=%08x ADR=%08x CLK3=%08x DIV2=%08x GAT3=%08x RST0=%08x\n",
+           (u32)LCDCON, (u32)LCDPEND, (u32)LCDADR,
+           (u32)CLKCON3, (u32)CLKDIVCON2, (u32)CLKGAT3, (u32)RSTCON0);
+
+    rgb_sync_frames    = 0;
+    rgb_sync_line_min  = rgb_sync_prev_line;
+    rgb_sync_line_max  = rgb_sync_prev_line;
+    rgb_sync_report_ms = now;
+}
+
 void lcd_drv_reg_init(lcd_drv_t *drv)
 {
     switch (drv->io_type) {
@@ -782,12 +948,15 @@ void lcd_drv_reg_init(lcd_drv_t *drv)
             refersh_dma_buf = DMA_ADR(drv->param.rgb_drv_param.refersh_dma_buf);
         }
         LCDADR = refersh_dma_buf;
+#if (GUI_SELECT != GUI_LCD_1024_600_OTP) && (GUI_SELECT != GUI_LCD_800_480_OTP)
         LCDCON |= BIT(1);
+#endif
 
         extern void gpu_share_tft_init(bool rgbw_support, bool ramless_support,
                             void* ramless_buf, u16 ramless_line_wid);
         gpu_share_tft_init(false, true, (void*)refersh_dma_buf, GUI_SCREEN_WIDTH);
         TRACE("refersh_dma_buf end:0x%x\n", refersh_dma_buf);
+        tft_rgb_timing_dump(drv);
 
         break;
 
@@ -852,7 +1021,12 @@ void lcd_drv_clk_init(lcd_drv_t *drv)
         CLKDIVCON2 = (CLKDIVCON2 & ~(0xf << 28)) | (drv->param.rgb_drv_param.clk_div << 28);
         CLKCON3 = (CLKCON3 & ~(7 << 12)) | (drv->param.rgb_drv_param.clk_select << 12);
         CLKGAT3 |= BIT(8) | BIT(3) | BIT(2) |  BIT(0);                  //PAR EN, LCD SPI EN, DE EN, GPU EN
+        // 先给 LCD 一个真正的复位脉冲: 该位在软复位/重新下载后可能仍是 1,
+        // 只做 |= 并不会产生复位, 会导致 LCD 自动刷新模式偶发不正常。
+        RSTCON0 &= ~BIT(21);                                            //LCD Reset
+        delay_ms(2);
         RSTCON0 |= BIT(21) | BIT(16) | BIT(10);                         //LCD Release, DE Release, GPU Release
+        delay_ms(2);
         break;
 
     default:
@@ -882,6 +1056,11 @@ void lcd_drv_clk_deinit(lcd_drv_t *drv)
 /**
  * lcd register
  */
+lcd_drv_t *lcd_drv_get_reg(void)
+{
+    return lcd_drv_reg;
+}
+
 void lcd_drv_register(lcd_drv_t *drv)
 {
     lcd_drv_reg = drv;

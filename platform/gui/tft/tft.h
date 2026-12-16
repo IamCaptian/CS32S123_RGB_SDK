@@ -224,6 +224,8 @@ extern lcd_drv_t lcd_480_st7283_drv;
 extern lcd_drv_t lcd_480_st7701s_drv;
 extern lcd_drv_t lcd_800_st7265_drv;
 extern lcd_drv_t lcd_360_jd9855_drv;
+extern lcd_drv_t lcd_1024_600_otp_drv;
+extern lcd_drv_t lcd_800_480_otp_drv;
 
 /**
  * 初始化LCD
@@ -234,6 +236,11 @@ void tft_init(void);
  * 关闭LCD
  */
 void tft_exit(void);
+
+/**
+ * @brief 获取当前已注册的 LCD 驱动
+ */
+lcd_drv_t *lcd_drv_get_reg(void);
 
 /**
  * 注册LCD驱动，且初始化屏幕
@@ -320,8 +327,25 @@ void tft_bglight_frist_set_check(void);
 
 void tft_te_isr(void);
 
+/**
+ * @brief RGB 接口初始化完成后打印一次 VS / HS 时序（寄存器 + 理论频率）
+ * @param drv 已注册的 LCD 驱动
+ */
+void tft_rgb_timing_dump(lcd_drv_t *drv);
+
+/**
+ * @brief 主循环周期调用，每秒打印一次实测 VS / HS 是否在输出
+ * @note  用 LCDPEND.LINE_CNT 判断：行号在推进 => HS 在跑；行号回卷 => VS 在跑
+ */
+void tft_rgb_sync_probe(void);
+
 #ifndef TFT_RGB_DOUBLE_BUFFER_TEST
-#define TFT_RGB_DOUBLE_BUFFER_TEST ((GUI_SELECT == GUI_LCD_480_ST7701S) && !GUI_SPU_PSRAM)
+// 480x480(ST7701S) 与 1024x600(OTP) 都走三缓冲: 后台双帧 + 驱动默认帧
+#define TFT_RGB_DOUBLE_BUFFER_TEST ((((GUI_SELECT) == GUI_LCD_480_ST7701S) || \
+                                     ((GUI_SELECT) == GUI_LCD_1024_600_OTP)) && !GUI_SPU_PSRAM)
+#endif
+#ifndef HOME_OVERLAY_DRAW_EN
+#define HOME_OVERLAY_DRAW_EN 0
 #endif
 #if TFT_RGB_DOUBLE_BUFFER_TEST
 void tft_rgb_submit_before_gui(void);
@@ -332,6 +356,19 @@ void *tft_rgb_video_acquire(void);
 bool tft_rgb_video_publish(void *frame);
 u32 tft_rgb_video_latched(void);
 bool tft_rgb_render_gui_to(void *buf);
+#if HOME_OVERLAY_DRAW_EN
+/**
+ * @brief 获取 overlay 增量绘制用的辅助整帧缓冲(PSRAM)
+ * @note  仅 HOME_OVERLAY_DRAW_EN 开启时有效；该缓冲不参与翻页,
+ *        用作静态背景/分层渲染的中间画布
+ */
+void *tft_rgb_aux_frame(void);
+/**
+ * @brief 获取第 idx 块显示帧缓冲(PSRAM, 带 BIT28 标记)
+ * @note  仅 HOME_OVERLAY_DRAW_EN 开启时有效
+ */
+void *tft_rgb_video_frame(u32 idx);
+#endif
 #endif
 
 #endif

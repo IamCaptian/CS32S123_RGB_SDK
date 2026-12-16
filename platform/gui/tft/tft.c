@@ -17,8 +17,23 @@ static tft_cb_t tft_cb;
 #else
 #define RGB_DB_FRAME_PREFIX_U16 0U
 #endif
-static u16 rgb_db_frame[2][GUI_SCREEN_WIDTH * GUI_SCREEN_HEIGHT + RGB_DB_FRAME_PREFIX_U16]
+#if (GUI_SELECT == GUI_LCD_800_480_OTP)
+// 800x480: 2 帧双缓冲, 第二帧复用 disp_buf(768KB), 避免 3 帧超出 PSRAM 2MB 可用区
+extern u8 disp_buf[];
+#define RGB_DB_FRAME_CNT 2U
+#else
+#if HOME_OVERLAY_DRAW_EN
+// 1024x600 overlay 增量模式: 2 帧翻页 + rgb_db_frame[1] 复用为大量辅助画布(静态背景)
+#define RGB_DB_FRAME_CNT 2U
+#else
+#define RGB_DB_FRAME_CNT 3U
+#endif
+// 每帧按 32 个 u16(64B) 向上取整, 保证第二帧像素起始地址也 64B 对齐 (1023x600 宽度下必须)
+#define RGB_DB_FRAME_U16 \
+    (((GUI_SCREEN_WIDTH * GUI_SCREEN_HEIGHT + RGB_DB_FRAME_PREFIX_U16) + 31U) & ~31U)
+static u16 rgb_db_frame[2][RGB_DB_FRAME_U16]
     AT(.psram_buf.rgb_back) ALIGNED(64);
+#endif
 
 typedef enum {
     RGB_DB_OFF,
@@ -32,7 +47,7 @@ extern void gpu_share_tft_init(bool rgbw_support, bool ramless_support,
                                void *ramless_buf, u16 ramless_line_wid);
 
 static volatile rgb_db_state_t rgb_db_state;
-static u32 rgb_db_frames[3];
+static u32 rgb_db_frames[RGB_DB_FRAME_CNT];
 static u32 rgb_db_front;
 static volatile u32 rgb_db_scanning_next;
 static volatile u32 rgb_db_ready;
@@ -46,6 +61,9 @@ typedef enum {
 } rgb_overlay_state_t;
 
 static volatile rgb_overlay_state_t rgb_overlay_state;
+static volatile u32 rgb_frame_start_cnt;
+static volatile u32 rgb_frame_end_cnt;
+static u32 rgb_overlay_last_ms;
 
 #if defined(UI_BUF_JPG_DEER_26_JPG)
 static bool rgb_video_mode;
@@ -79,7 +97,7 @@ void *tft_rgb_video_acquire(void)
     u32 ready = rgb_db_ready;
     u32 pending = rgb_db_scanning_next;
     u32 scanning = LCDADR;
-    for (u32 i = 0; i < sizeof(rgb_db_frames) / sizeof(rgb_db_frames[0]); i++) {
+    for (u32 i = 0; i < RGB_DB_FRAME_CNT; i++) {
         u32 frame = rgb_db_frames[i];
         if (frame != rgb_db_front && frame != pending && frame != ready && frame != scanning) {
             return (void *)frame;
@@ -109,8 +127,10 @@ bool tft_rgb_video_publish(void *frame)
 #define RGB_VSYNC_TMR_MODE (BIT(7) | BIT(4) | BIT(2))
 #define RGB_VSYNC_TMR_TICKS_PER_US (XOSC_CLK_HZ / 2000000U)
 
+#if (GUI_SELECT != GUI_LCD_800_480_OTP)
 static bool rgb_vsync_enabled;
 static u16 rgb_vsync_polls_left;
+#endif
 
 AT(.com_text.tft_spi)
 static void tft_rgb_commit_frame(u32 pending)
@@ -142,6 +162,7 @@ static void tft_rgb_publish_drawn(void)
     GLOBAL_INT_RESTORE();
 }
 
+#if (GUI_SELECT != GUI_LCD_800_480_OTP)
 AT(.com_text.tft_spi)
 static u32 tft_rgb_capture_rollover(void)
 {
@@ -204,9 +225,14 @@ static void tft_rgb_vsync_isr(void)
     rgb_vsync_polls_left = RGB_VSYNC_POLL_COUNT;
     TMR1CON = RGB_VSYNC_TMR_MODE | BIT(0);
 }
+#endif
 
 static void tft_rgb_vsync_start(void)
 {
+#if (GUI_SELECT == GUI_LCD_800_480_OTP)
+    // 800x480 OTP 屏没有 VSYNC 检测脚，翻页改由 TICK1 中断处理
+    return;
+#else
     if (TMR1CON & BIT(0)) {
         return;
     }
@@ -220,10 +246,14 @@ static void tft_rgb_vsync_start(void)
         port_irq_free(PORT_INT1_VECTOR);
         PICEN &= ~BIT(IRQ_TMR1_VECTOR);
     }
+#endif
 }
 
 static void tft_rgb_vsync_stop(void)
 {
+#if (GUI_SELECT == GUI_LCD_800_480_OTP)
+    return;
+#else
     if (rgb_vsync_enabled) {
         port_irq_free(PORT_INT1_VECTOR);
         port_wakeup_exit(IO_PA14);
@@ -232,13 +262,15 @@ static void tft_rgb_vsync_stop(void)
         TMR1CPND = BIT(9);
         rgb_vsync_enabled = false;
     }
+#endif
 }
 
 static bool tft_rgb_in_flip_window(bool allow_short_wait)
 {
     const u32 rollover_pending = BIT(31);
     u32 pending = LCDPEND;
-    u32 phase = (pending >> 16) & 0x1ffU;
+    // 1023x600 的行计数超过 9bit, 必须取 10bit(0..1023); 4 寸 480 行同样兼容
+    u32 phase = (pending >> 16) & 0x3ffU;
     bool near_last_line = !(pending & (BIT(30) | BIT(31))) &&
                           phase >= GUI_SCREEN_HEIGHT - 32U && phase < GUI_SCREEN_HEIGHT;
     if (allow_short_wait && (near_last_line || pending == BIT(30))) {
@@ -256,9 +288,16 @@ static bool tft_rgb_in_flip_window(bool allow_short_wait)
 
 static void tft_rgb_double_buffer_start(void)
 {
-    rgb_db_frames[0] = DMA_ADR(lcd_480_st7701s_drv.param.rgb_drv_param.refersh_dma_buf) | BIT(28);
+    lcd_drv_t *drv = lcd_drv_get_reg();
+    rgb_db_frames[0] = DMA_ADR(drv->param.rgb_drv_param.refersh_dma_buf) | BIT(28);
+#if (GUI_SELECT == GUI_LCD_800_480_OTP)
+    rgb_db_frames[1] = DMA_ADR(disp_buf) | BIT(28);
+#elif HOME_OVERLAY_DRAW_EN
+    rgb_db_frames[1] = DMA_ADR(&rgb_db_frame[0][RGB_DB_FRAME_PREFIX_U16]) | BIT(28);
+#else
     rgb_db_frames[1] = DMA_ADR(&rgb_db_frame[0][RGB_DB_FRAME_PREFIX_U16]) | BIT(28);
     rgb_db_frames[2] = DMA_ADR(&rgb_db_frame[1][RGB_DB_FRAME_PREFIX_U16]) | BIT(28);
+#endif
     rgb_db_front = rgb_db_frames[0];
     rgb_db_scanning_next = 0;
     rgb_db_ready = 0;
@@ -275,7 +314,7 @@ static void tft_rgb_start_next_draw(void)
     // The ISR moves ready to scanning_next, so read the two in this order.
     u32 ready = rgb_db_ready;
     u32 scanning_next = rgb_db_scanning_next;
-    for (unsigned int i = 0; i < sizeof(rgb_db_frames) / sizeof(rgb_db_frames[0]); i++) {
+    for (unsigned int i = 0; i < RGB_DB_FRAME_CNT; i++) {
         u32 address = rgb_db_frames[i];
         if (address == rgb_db_front || address == scanning_next || address == ready) {
             continue;
@@ -294,6 +333,8 @@ static void tft_rgb_start_next_draw(void)
 bool tft_rgb_render_gui_to(void *buf)
 {
     if (rgb_db_state != RGB_DB_IDLE || rgb_overlay_state != RGB_OVERLAY_IDLE) {
+        printf("[HOME_AVI] overlay render busy db=%d ov=%d\n",
+               (int)rgb_db_state, (int)rgb_overlay_state);
         return false;
     }
 
@@ -303,21 +344,32 @@ bool tft_rgb_render_gui_to(void *buf)
     u32 start = tick_get();
     os_gui_draw_force();
 
-    while (rgb_overlay_state != RGB_OVERLAY_DONE && tick_get() - start < 160U) {
+    while (rgb_overlay_state != RGB_OVERLAY_DONE && tick_get() - start < 1000U) {
         os_task_sleep(1);
     }
 
+    rgb_overlay_last_ms = tick_get() - start;
     bool completed = rgb_overlay_state == RGB_OVERLAY_DONE;
     rgb_overlay_state = RGB_OVERLAY_IDLE;
     if (!completed) {
-        printf("[HOME_AVI] overlay GPU draw callback timeout\n");
+        printf("[HOME_AVI] overlay GPU draw callback timeout state=%d ms=%u fs=%u fe=%u in_frame=%d con=%08x\n",
+               (int)rgb_overlay_state, rgb_overlay_last_ms,
+               rgb_frame_start_cnt, rgb_frame_end_cnt,
+               (int)tft_cb.flag_in_frame, DECON);
+    } else if (rgb_overlay_last_ms >= 80U) {
+        printf("[HOME_AVI] overlay GPU draw slow %ums\n", rgb_overlay_last_ms);
     }
     return completed;
 }
 
 static void tft_rgb_try_submit(bool allow_short_wait)
 {
-#if defined(UI_BUF_JPG_DEER_26_JPG)
+#if (GUI_SELECT == GUI_LCD_800_480_OTP)
+    // 800x480 OTP 屏没有 VSYNC 中断，翻页/补帧统一由 TICK1 中断完成
+    (void)allow_short_wait;
+    return;
+#endif
+#if defined(UI_BUF_JPG_DEER_26_JPG) && !HOME_OVERLAY_DRAW_EN
     // AVI publishes only from the PA14-triggered TMR1 interrupt.
     if (rgb_video_mode) {
         return;
@@ -372,6 +424,38 @@ void tft_rgb_double_buffer_poll(void)
         tft_rgb_start_next_draw();
     }
 }
+
+#if (GUI_SELECT == GUI_LCD_800_480_OTP)
+// TICK1 中断(16.67ms)里调用：如果有画好的帧就翻页(改 LCDADR)，然后 kick 一帧
+AT(.com_text.tft_spi)
+static void tft_rgb_db_kick_flip(void)
+{
+    if (rgb_db_state == RGB_DB_OFF || !(LCDCON & BIT(19)) || !(LCDCON & BIT(16))) {
+        return;
+    }
+    u32 address = rgb_db_ready;
+    if (address && !rgb_db_scanning_next) {
+        LCDADR = address;
+        rgb_db_scanning_next = address;
+        rgb_db_ready = 0;
+    }
+    LCDCON |= BIT(1);
+}
+#endif
+#if HOME_OVERLAY_DRAW_EN && (GUI_SELECT != GUI_LCD_800_480_OTP)
+void *tft_rgb_aux_frame(void)
+{
+    return (void *)((u32)&rgb_db_frame[1][RGB_DB_FRAME_PREFIX_U16] | BIT(28));
+}
+
+void *tft_rgb_video_frame(u32 idx)
+{
+    if (idx >= RGB_DB_FRAME_CNT) {
+        return NULL;
+    }
+    return (void *)rgb_db_frames[idx];
+}
+#endif
 #endif
 
 tft_cb_t* tft_get_tft_cb(void)
@@ -386,7 +470,12 @@ static void tft_te_refresh(void)
     compo_cb.rtc_cnt = RTCCNT;
     compo_cb.rtc_cnt2 = RTCCON2;
     compo_cb.rtc_update = true;
-#if !TFT_RGB_DOUBLE_BUFFER_TEST
+#if TFT_RGB_DOUBLE_BUFFER_TEST
+#if (GUI_SELECT == GUI_LCD_800_480_OTP)
+    // 双缓冲: 每 16.67ms 翻页并 kick 一帧
+    tft_rgb_db_kick_flip();
+#endif
+#else
 #if GUI_USE_SCREENSHOOT
     if (!gui_get_screenshot())
 #endif
@@ -489,6 +578,7 @@ void tft_frame_start(void)
 
     tft_cb.flag_in_frame = true;
 #if TFT_RGB_DOUBLE_BUFFER_TEST
+    rgb_frame_start_cnt++;
     if (rgb_overlay_state == RGB_OVERLAY_QUEUED) {
         rgb_overlay_state = RGB_OVERLAY_DRAWING;
     }
@@ -517,6 +607,7 @@ void tft_frame_end(void)
         LCDSPIBAUD = tft_cb.despi_baud;
     }
 #if TFT_RGB_DOUBLE_BUFFER_TEST
+    rgb_frame_end_cnt++;
     if (rgb_overlay_state == RGB_OVERLAY_DRAWING) {
         rgb_overlay_state = RGB_OVERLAY_DONE;
     }
@@ -594,6 +685,10 @@ void tft_init(void)
     lcd_drv_register(&lcd_480_st7701s_drv);
 #elif (GUI_SELECT == GUI_LCD_800_ST7265)
     lcd_drv_register(&lcd_800_st7265_drv);
+#elif (GUI_SELECT == GUI_LCD_1024_600_OTP)
+    lcd_drv_register(&lcd_1024_600_otp_drv);
+#elif (GUI_SELECT == GUI_LCD_800_480_OTP)
+    lcd_drv_register(&lcd_800_480_otp_drv);
 #elif (GUI_SELECT == GUI_TFT_360_JD9855)
     lcd_drv_register(&lcd_360_jd9855_drv);
 #elif (GUI_SELECT == GUI_VGS_640)
