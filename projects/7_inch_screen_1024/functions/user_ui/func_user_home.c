@@ -900,45 +900,36 @@ void func_user_home_avi_blend(u16 *pixels, u16 first_row, u16 rows, s16 page_off
 }
 #endif
 
-//主页 4 页，每页放 4 个示例图标（与 func_clock.c 里的 HOME_PAGE_CNT 保持一致）
+//主页 4 页，每页 5 列 x 3 行按钮；左侧竖直导航栏固定不动，页面内容只在其右侧滑动
 #define HOME_PAGE_CNT           4
-#define HOME_ICON_X_OFS         180
-#define HOME_ICON_Y_OFS         110
+#define HOME_NAV_W              110                 //左侧导航栏宽度(bg_shutiao.bin 110x550)
+#define HOME_NAV_BAR_H          550
+#define HOME_NAV_ICON_CNT       5
+#define HOME_BTN_COL_CNT        5
+#define HOME_BTN_ROW_CNT        3
+#define HOME_BTN_W              180                 //bg_fangkuai.bin 180x190
+#define HOME_BTN_H              190
+#define HOME_BTN_X0             (HOME_NAV_W + (GUI_SCREEN_WIDTH - HOME_NAV_W - HOME_BTN_COL_CNT * HOME_BTN_W) / 2 + HOME_BTN_W / 2)
+#define HOME_BTN_Y0             ((GUI_SCREEN_HEIGHT - HOME_BTN_ROW_CNT * HOME_BTN_H) / 2 + HOME_BTN_H / 2)
+#define HOME_BTN_ICON_DY        30                  //按钮图标相对按钮中心的 Y 偏移
+#define HOME_BTN_TEXT_DY        50                  //按钮文字相对按钮中心的 Y 偏移
 
-static const u32 home_page_icons[HOME_PAGE_CNT][4] = {
-    {
-        UI_BUF_BTN_SC_AWAY_ICON_BIN,
-        UI_BUF_BTN_SC_HOME_ICON_BIN,
-        UI_BUF_BTN_SC_MOVIE_ICON_BIN,
-        UI_BUF_BTN_SC_NIGHT_ICON_BIN,
-    },
-    {
-        UI_BUF_BTN_DEV_CURT_ICON_BIN,
-        UI_BUF_BTN_DEV_ROL_ICON_BIN,
-        UI_BUF_BTN_DEV_SUB_POWER_ON_BIN,
-        UI_BUF_BTN_DEV_SUB_POWER_OFF_BIN,
-    },
-    {
-        UI_BUF_BTN_SC_SLEEP_ICON_BIN,
-        UI_BUF_BTN_SC_WAKE_ICON_BIN,
-        UI_BUF_BTN_SW_PEND_OFF_ICON_BIN,
-        UI_BUF_BTN_SW_PEND_ON_ICON_BIN,
-    },
-    {
-        UI_BUF_BTN_DEV_HOME__FUN_UP_BIN,
-        UI_BUF_BTN_DEV_HOME__FUN_DOWN_BIN,
-        UI_BUF_BTN_DEV_SUB_FUN_BACK_BIN,
-        UI_BUF_BTN_DEV_SUB_FUN_DOWN_BIN,
-    },
+// 左侧固定导航栏图标(挂在外层 page，不随 page_body 滑动)
+static const u32 home_nav_icon_res[HOME_NAV_ICON_CNT] = {
+    UI_BUF_ICON_DUOYUN_BIN,
+    UI_BUF_ICON_FANGZI_BIN,
+    UI_BUF_ICON_KONGTIAO_BIN,
+    UI_BUF_ICON_QINGJING_BIN,
+    UI_BUF_ICON_XINFENG_BIN,
 };
+static void *home_nav_bar;
+static void *home_nav_icons[HOME_NAV_ICON_CNT];
 
-//设置当前页对应的导航栏选中态（当前无导航栏，保留接口给 func_clock.c 调用）
+//设置当前页对应的导航栏选中态（当前导航栏无选中效果，保留接口给 func_clock.c 调用）
 void func_user_home_page_set(u8 idx)
 {
     (void)idx;
 }
-
-static compo_picturebox_t *home_icons[HOME_PAGE_CNT][4];
 
 #if HOME_OVERLAY_DRAW_EN && TFT_RGB_DOUBLE_BUFFER_TEST
 //---------------- overlay 增量合成（无 AVI 版，仿 4 寸 AVI overlay 方案） ----------------
@@ -949,15 +940,16 @@ static compo_picturebox_t *home_icons[HOME_PAGE_CNT][4];
 //   - 主页滑动时, 只合成图标带(上下两块 88 行)区域, 其余行保持背景不动;
 //   - 页面静止时不产生任何绘制/拷贝。
 #define HOME_OV_ICON_MAX            88
-#define HOME_OV_BAND_H              HOME_OV_ICON_MAX
-#define HOME_OV_BAND_Y0             ((GUI_SCREEN_HEIGHT / 2 - HOME_ICON_Y_OFS) - HOME_OV_BAND_H / 2)
-#define HOME_OV_BAND_Y1             ((GUI_SCREEN_HEIGHT / 2 + HOME_ICON_Y_OFS) - HOME_OV_BAND_H / 2)
-#define HOME_OV_ROWS                (HOME_OV_BAND_H * 2)
-#define HOME_OV_RUN_REPEAT          BIT(15)
+#define HOME_OV_PKT_SHIFT           14U
+#define HOME_OV_PKT_COUNT_MASK      ((1U << HOME_OV_PKT_SHIFT) - 1U)
+#define HOME_OV_PKT_SKIP            0U
+#define HOME_OV_PKT_SOLID           1U
+#define HOME_OV_PKT_OPAQUE          2U
+#define HOME_OV_PKT_ALPHA           3U
 // 4-row 双缓冲流水线: DE 处理当前块时, GPDMA1 预取下一块背景, GPDMA0 异步写回上一块
 #define HOME_OV_CHUNK_ROWS          4
-#define HOME_OV_CHUNKS_PER_BAND     (HOME_OV_BAND_H / HOME_OV_CHUNK_ROWS)
-#define HOME_OV_CHUNK_CNT           (HOME_OV_CHUNKS_PER_BAND * 2)
+#define HOME_OV_CHUNK_CNT           (GUI_SCREEN_HEIGHT / HOME_OV_CHUNK_ROWS)
+_Static_assert(GUI_SCREEN_HEIGHT % HOME_OV_CHUNK_ROWS == 0, "overlay chunk height");
 // 4 行一块 8184 字节, 一次 GPDMA 搬运
 #define HOME_OV_DMA_CHUNK           16368U
 #define HOME_OV_CACHE_WORDS         (192U * 1024U)      // 384KB overlay 行游程缓存
@@ -965,7 +957,9 @@ static compo_picturebox_t *home_icons[HOME_PAGE_CNT][4];
 static u16 home_ov_cache_raw[HOME_OV_CACHE_WORDS] AT(.psram_buf.home_ov) ALIGNED(64);
 // 该缓存只由 CPU 读写, 走 PSRAM cached 别名访问(不经过 DMA/GPU), 避免 uncached 逐字读很慢
 static u16 *home_ov_cache;
-static u32 home_ov_offsets[HOME_PAGE_CNT][HOME_OV_ROWS + 1];
+static u32 home_ov_offsets[HOME_PAGE_CNT][GUI_SCREEN_HEIGHT + 1];
+static u8 home_ov_chunk_pages[HOME_OV_CHUNK_CNT];
+static u8 home_ov_frame_chunks[2][HOME_OV_CHUNK_CNT];
 // DE 合成工作缓冲(SRAM): rows 双槽乒乓(背景输入/合成结果), color+alpha 作为 DE 前景与 A8 mask
 static u16 home_ov_rows[2][HOME_OV_CHUNK_ROWS][GUI_SCREEN_WIDTH] ALIGNED(64);
 static u16 home_ov_de_color[HOME_OV_CHUNK_ROWS][GUI_SCREEN_WIDTH] ALIGNED(64);
@@ -974,7 +968,20 @@ static void *home_ov_base;                          // 辅助画布(静态背景
 static void *home_ov_inited[2];                     // 已用背景初始化过的显示帧
 static u8 home_ov_inited_cnt;
 static bool home_ov_valid;
+static widget_rect_t *home_ov_matte;
 static void home_ov_init_frame(void *frame);
+
+static void home_nav_set_visible(bool visible)
+{
+    if (home_nav_bar) {
+        widget_set_visible(home_nav_bar, visible);
+    }
+    for (u8 i = 0; i < HOME_NAV_ICON_CNT; i++) {
+        if (home_nav_icons[i]) {
+            widget_set_visible(home_nav_icons[i], visible);
+        }
+    }
+}
 
 static void home_ov_dma_copy(void *dst, const void *src, u32 bytes)
 {
@@ -1046,83 +1053,133 @@ static void home_ov_dma0_start(home_ov_dma0_t *transfer, void *dst, const void *
     GPDMA0KICK = BIT(0);
 }
 
-static u16 home_ov_run_len(const u16 *row, u16 start)
+static u16 home_ov_a8_pixels(u16 black, u16 white, u8 *alpha)
 {
-    u16 x = start + 1U;
-    if (x < GUI_SCREEN_WIDTH && row[x] == row[start]) {
-        do {
-            x++;
-        } while (x < GUI_SCREEN_WIDTH && row[x] == row[start]);
-        return (u16)(HOME_OV_RUN_REPEAT | (x - start));
-    }
-    while (x < GUI_SCREEN_WIDTH &&
-           (x + 1U == GUI_SCREEN_WIDTH || row[x] != row[x + 1U])) {
-        x++;
-    }
-    return (u16)(x - start);
+    // Green has six bits. The white-minus-black difference is the background weight.
+    int difference = ((white >> 5) & 63) - ((black >> 5) & 63);
+    u32 coverage = difference < 0 ? 63U : 63U - (u32)difference;
+    *alpha = (coverage * 255U + 31U) / 63U;
+    if (!coverage) return 0;
+    if (coverage == 63U) return black;
+    u32 r = ((black >> 11) * 63U + coverage / 2U) / coverage;
+    u32 g = (((black >> 5) & 63U) * 63U + coverage / 2U) / coverage;
+    u32 b = ((black & 31U) * 63U + coverage / 2U) / coverage;
+    return (u16)(((r > 31U ? 31U : r) << 11) |
+                 ((g > 63U ? 63U : g) << 5) | (b > 31U ? 31U : b));
 }
 
-static bool home_ov_encode_row(const u16 *row, u32 *cursor)
+static bool home_ov_encode_row(const u16 *black, const u16 *white, u32 *cursor, u32 *partial)
 {
+    u16 *color = home_ov_de_color[0];
+    u8 *alpha = home_ov_de_alpha[0];
     u32 pos = *cursor;
+    for (u16 x = 0; x < GUI_SCREEN_WIDTH; ++x) {
+        color[x] = home_ov_a8_pixels(black[x], white[x], &alpha[x]);
+        if (alpha[x] && alpha[x] != 255U) ++*partial;
+    }
     for (u16 x = 0; x < GUI_SCREEN_WIDTH;) {
-        u16 packet = home_ov_run_len(row, x);
-        u16 count = packet & ~HOME_OV_RUN_REPEAT;
-        if (packet & HOME_OV_RUN_REPEAT) {
-            if (pos + 2U > HOME_OV_CACHE_WORDS) {
-                return false;
-            }
-            home_ov_cache[pos++] = packet;
-            home_ov_cache[pos++] = row[x];
+        u16 end = x + 1U;
+        u16 kind;
+        if (alpha[x] == 0U) {
+            kind = HOME_OV_PKT_SKIP;
+            while (end < GUI_SCREEN_WIDTH && alpha[end] == 0U) ++end;
+        } else if (alpha[x] != 255U) {
+            kind = HOME_OV_PKT_ALPHA;
+            while (end < GUI_SCREEN_WIDTH && alpha[end] && alpha[end] != 255U) ++end;
+        } else if (end < GUI_SCREEN_WIDTH && alpha[end] == 255U && color[end] == color[x]) {
+            kind = HOME_OV_PKT_SOLID;
+            while (end < GUI_SCREEN_WIDTH && alpha[end] == 255U && color[end] == color[x]) ++end;
         } else {
-            if (pos + 1U + count > HOME_OV_CACHE_WORDS) {
-                return false;
+            kind = HOME_OV_PKT_OPAQUE;
+            while (end < GUI_SCREEN_WIDTH && alpha[end] == 255U) {
+                if (end + 1U < GUI_SCREEN_WIDTH && alpha[end + 1U] == 255U &&
+                    color[end] == color[end + 1U]) break;
+                ++end;
             }
-            home_ov_cache[pos++] = packet;
-            memcpy(&home_ov_cache[pos], &row[x], (u32)count * sizeof(u16));
-            pos += count;
         }
-        x += count;
+
+        u16 count = end - x;
+        u32 payload = 0;
+        if (kind == HOME_OV_PKT_SOLID) payload = 1;
+        if (kind == HOME_OV_PKT_OPAQUE) payload = count;
+        if (kind == HOME_OV_PKT_ALPHA) payload = count + (count + 1U) / 2U;
+        if (pos + 1U + payload > HOME_OV_CACHE_WORDS) return false;
+        home_ov_cache[pos++] = (kind << HOME_OV_PKT_SHIFT) | count;
+
+        if (kind == HOME_OV_PKT_SOLID) {
+            home_ov_cache[pos++] = color[x];
+        } else if (kind != HOME_OV_PKT_SKIP) {
+            memcpy(&home_ov_cache[pos], &color[x], count * sizeof(u16));
+            pos += count;
+            if (kind == HOME_OV_PKT_ALPHA) {
+                for (u16 i = x; i < end; i += 2U) {
+                    u16 pair = alpha[i];
+                    if (i + 1U < end) pair |= (u16)alpha[i + 1U] << 8;
+                    home_ov_cache[pos++] = pair;
+                }
+            }
+        }
+        x = end;
     }
     *cursor = pos;
     return true;
 }
 
-static void home_ov_blend_row(u16 *dst, const u16 *enc, const u16 *end, s16 shift)
+static u16 home_ov_blend_pixel(u16 background, u16 foreground, u32 alpha)
 {
-    s32 x = 0;
-    while (enc < end) {
+    if (alpha == 255U) return foreground;
+    u32 inverse = 255U - alpha;
+    u32 r = ((background >> 11) * inverse + (foreground >> 11) * alpha + 127U) / 255U;
+    u32 g = (((background >> 5) & 63U) * inverse + ((foreground >> 5) & 63U) * alpha + 127U) / 255U;
+    u32 b = ((background & 31U) * inverse + (foreground & 31U) * alpha + 127U) / 255U;
+    return (u16)((r << 11) | (g << 5) | b);
+}
+
+static void home_ov_unpack_row(u16 *dst, u8 *mask, const u16 *enc, const u16 *end, s16 shift)
+{
+    s32 x = shift;
+    while (enc < end && x < GUI_SCREEN_WIDTH) {
         u16 packet = *enc++;
-        u16 count = packet & ~HOME_OV_RUN_REPEAT;
-        if (packet & HOME_OV_RUN_REPEAT) {
-            u16 color = *enc++;
-            if (color) {
-                s32 sx0 = x + shift;
-                s32 sx1 = sx0 + count;
-                if (sx1 > 0 && sx0 < GUI_SCREEN_WIDTH) {
-                    if (sx0 < 0) {
-                        sx0 = 0;
-                    }
-                    if (sx1 > GUI_SCREEN_WIDTH) {
-                        sx1 = GUI_SCREEN_WIDTH;
-                    }
-                    for (s32 i = sx0; i < sx1; i++) {
-                        dst[i] = color;
-                    }
-                }
-            }
-        } else {
-            const u16 *pix = enc;
+        u16 kind = packet >> HOME_OV_PKT_SHIFT;
+        u16 count = packet & HOME_OV_PKT_COUNT_MASK;
+        const u16 *pixels = enc;
+        const u16 *alpha_pairs = NULL;
+
+        if (kind == HOME_OV_PKT_SOLID) {
+            ++enc;
+        } else if (kind == HOME_OV_PKT_OPAQUE) {
             enc += count;
-            s32 sx0 = x + shift;
-            s32 sx1 = sx0 + count;
-            if (sx1 > 0 && sx0 < GUI_SCREEN_WIDTH) {
-                s32 c0 = sx0 < 0 ? -sx0 : 0;
-                s32 c1 = sx1 > GUI_SCREEN_WIDTH ? GUI_SCREEN_WIDTH - sx0 : count;
-                for (s32 i = c0; i < c1; i++) {
-                    u16 v = pix[i];
-                    if (v) {
-                        dst[sx0 + i] = v;
+        } else if (kind == HOME_OV_PKT_ALPHA) {
+            alpha_pairs = enc + count;
+            enc = alpha_pairs + (count + 1U) / 2U;
+        }
+
+        s32 first = x < 0 ? -x : 0;
+        s32 last = x + count > GUI_SCREEN_WIDTH ? GUI_SCREEN_WIDTH - x : count;
+        // 左侧导航栏区域固定显示背景，不叠加任何页面的 overlay
+        if (x + first < HOME_NAV_W) {
+            first += HOME_NAV_W - (x + first);
+        }
+        if (first < last && kind != HOME_OV_PKT_SKIP) {
+            u16 *out = dst + (x + first);
+            u8 *out_alpha = mask ? mask + (x + first) : NULL;
+            u32 len = last - first;
+            if (kind == HOME_OV_PKT_SOLID) {
+                u16 color = pixels[0];
+                for (u32 i = 0; i < len; ++i) out[i] = color;
+                if (out_alpha) memset(out_alpha, 255, len);
+            } else if (kind == HOME_OV_PKT_OPAQUE) {
+                memcpy(out, pixels + first, len * sizeof(u16));
+                if (out_alpha) memset(out_alpha, 255, len);
+            } else {
+                for (u32 i = 0; i < len; ++i) {
+                    u32 src = (u32)first + i;
+                    u8 alpha = (u8)(alpha_pairs[src / 2U] >> ((src & 1U) * 8U));
+                    if (out_alpha) {
+                        out[i] = pixels[src];
+                        out_alpha[i] = alpha;
+                    } else {
+                        out[i] = home_ov_blend_pixel(out[i], pixels[src], alpha);
                     }
                 }
             }
@@ -1288,55 +1345,9 @@ bool func_user_home_overlay_de_active(void)
     return home_ov_de_available;
 }
 
-// 解码一页的一行 overlay 到 DE 的 color + alpha mask
-static void home_ov_de_row(u16 *color, u8 *mask, const u16 *enc, const u16 *end, s16 shift)
-{
-    s32 x = 0;
-    while (enc < end) {
-        u16 packet = *enc++;
-        u16 count = packet & ~HOME_OV_RUN_REPEAT;
-        if (packet & HOME_OV_RUN_REPEAT) {
-            u16 c = *enc++;
-            if (c) {
-                s32 sx0 = x + shift;
-                s32 sx1 = sx0 + count;
-                if (sx1 > 0 && sx0 < GUI_SCREEN_WIDTH) {
-                    if (sx0 < 0) {
-                        sx0 = 0;
-                    }
-                    if (sx1 > GUI_SCREEN_WIDTH) {
-                        sx1 = GUI_SCREEN_WIDTH;
-                    }
-                    for (s32 i = sx0; i < sx1; i++) {
-                        color[i] = c;
-                        mask[i] = 255;
-                    }
-                }
-            }
-        } else {
-            const u16 *pix = enc;
-            enc += count;
-            s32 sx0 = x + shift;
-            s32 sx1 = sx0 + count;
-            if (sx1 > 0 && sx0 < GUI_SCREEN_WIDTH) {
-                s32 c0 = sx0 < 0 ? -sx0 : 0;
-                s32 c1 = sx1 > GUI_SCREEN_WIDTH ? GUI_SCREEN_WIDTH - sx0 : count;
-                for (s32 i = c0; i < c1; i++) {
-                    u16 v = pix[i];
-                    if (v) {
-                        color[sx0 + i] = v;
-                        mask[sx0 + i] = 255;
-                    }
-                }
-            }
-        }
-        x += count;
-    }
-}
-
 // CPU 路径: 直接叠加到背景行上
 static void home_ov_cpu_rows(u16 rows_buf[][GUI_SCREEN_WIDTH], s16 page_offset,
-                             u8 band, u16 band_r, u16 rows)
+                             u16 row, u16 rows)
 {
     for (s16 p = 0; p < HOME_PAGE_CNT; p++) {
         s16 shift = (s16)(p * GUI_SCREEN_WIDTH + page_offset);
@@ -1344,18 +1355,18 @@ static void home_ov_cpu_rows(u16 rows_buf[][GUI_SCREEN_WIDTH], s16 page_offset,
             continue;
         }
         for (u16 i = 0; i < rows; i++) {
-            u16 ridx = (u16)(band * HOME_OV_BAND_H + band_r + i);
+            u16 ridx = row + i;
             const u16 *enc = &home_ov_cache[home_ov_offsets[p][ridx]];
             const u16 *end = &home_ov_cache[home_ov_offsets[p][ridx + 1]];
             if (enc < end) {
-                home_ov_blend_row(rows_buf[i], enc, end, shift);
+                home_ov_unpack_row(rows_buf[i], NULL, enc, end, shift);
             }
         }
     }
 }
 
 // DE 路径: 准备 color + alpha mask 行
-static void home_ov_de_prepare_rows(s16 page_offset, u8 band, u16 band_r, u16 rows)
+static void home_ov_de_prepare_rows(s16 page_offset, u16 row, u16 rows)
 {
     const u32 color_bytes = (u32)rows * GUI_SCREEN_WIDTH * sizeof(u16);
     const u32 mask_bytes = (u32)rows * GUI_SCREEN_WIDTH;
@@ -1367,11 +1378,11 @@ static void home_ov_de_prepare_rows(s16 page_offset, u8 band, u16 band_r, u16 ro
             continue;
         }
         for (u16 i = 0; i < rows; i++) {
-            u16 ridx = (u16)(band * HOME_OV_BAND_H + band_r + i);
+            u16 ridx = row + i;
             const u16 *enc = &home_ov_cache[home_ov_offsets[p][ridx]];
             const u16 *end = &home_ov_cache[home_ov_offsets[p][ridx + 1]];
             if (enc < end) {
-                home_ov_de_row(home_ov_de_color[i], home_ov_de_alpha[i], enc, end, shift);
+                home_ov_unpack_row(home_ov_de_color[i], home_ov_de_alpha[i], enc, end, shift);
             }
         }
     }
@@ -1379,7 +1390,7 @@ static void home_ov_de_prepare_rows(s16 page_offset, u8 band, u16 band_r, u16 ro
 
 bool func_user_home_overlay_prepare(compo_form_t *frm, s16 page_offset)
 {
-    if (frm == NULL || frm->page_body == NULL || frm->icon == NULL) {
+    if (frm == NULL || frm->page_body == NULL || frm->icon == NULL || home_ov_matte == NULL) {
         return false;
     }
     void *base = tft_rgb_aux_frame();
@@ -1389,79 +1400,94 @@ bool func_user_home_overlay_prepare(compo_form_t *frm, s16 page_offset)
     home_ov_cache = (u16 *)((u32)home_ov_cache_raw | BIT(28));
     home_ov_base = base;
     home_ov_inited_cnt = 0;
+    memset(home_ov_chunk_pages, 0, sizeof(home_ov_chunk_pages));
+    memset(home_ov_frame_chunks, 0, sizeof(home_ov_frame_chunks));
     home_ov_valid = false;
     home_ov_dma0_enabled = true;
 
+    void *scratch = tft_rgb_video_acquire();
+    if (scratch == NULL || scratch == base) return false;
+    u8 *scratch_phys = (u8 *)((u32)scratch & ~BIT(28));
+    u32 partial = 0;
     u32 cached = 0;
     bool ok = true;
     const u32 row_bytes = GUI_SCREEN_WIDTH * sizeof(u16);
 
     // 逐页把该页移到屏幕位置后渲染 overlay（每页缓存按本地坐标存储）
     widget_set_visible(frm->icon, false);
+    home_nav_set_visible(false);
+    widget_set_visible(home_ov_matte, true);
 
-    for (u8 p = 0; p < HOME_PAGE_CNT && ok; p++) {
-        for (u8 q = 0; q < HOME_PAGE_CNT; q++) {
-            for (u8 i = 0; i < 4; i++) {
-                if (home_icons[q][i]) {
-                    compo_picturebox_set_visible(home_icons[q][i], q == p);
+    // 4 页布局相同，只渲染第 0 页并让其余页共享同一份 RLE 缓存，避免控件池/缓存重复
+    for (u8 p = 0; p < 1 && ok; p++) {
+        widget_page_set_client(frm->page_body, 0, 0);
+        u32 render_t0 = tick_get();
+        const u32 frame_bytes = row_bytes * GUI_SCREEN_HEIGHT;
+        const u8 *base_phys = (const u8 *)((u32)base & ~BIT(28));
+        widget_set_pos(home_ov_matte, GUI_SCREEN_CENTER_X + p * GUI_SCREEN_WIDTH,
+                       GUI_SCREEN_CENTER_Y);
+        for (u8 matte = 0; matte < 2 && ok; ++matte) {
+            widget_rect_set_color(home_ov_matte, matte ? 0xffffU : 0);
+            memset(base, matte ? 0xff : 0, frame_bytes);
+            dcache_writeback_region(base, frame_bytes);
+            ok = tft_rgb_render_gui_to(base);
+            dcache_invalidate_region(base, frame_bytes);
+            if (ok && !matte) {
+                for (u16 row = 0; row < GUI_SCREEN_HEIGHT; row += HOME_OV_CHUNK_ROWS) {
+                    u32 offset = (u32)row * row_bytes;
+                    u32 bytes = HOME_OV_CHUNK_ROWS * row_bytes;
+                    home_ov_dma_copy(home_ov_rows[0], base_phys + offset, bytes);
+                    home_ov_dma_copy(scratch_phys + offset, home_ov_rows[0], bytes);
                 }
             }
         }
-        widget_page_set_client(frm->page_body, -(s16)(p * GUI_SCREEN_WIDTH), 0);
-        // 清空两条图标带为黑色(透明)
-        memset((u8 *)base + (u32)HOME_OV_BAND_Y0 * row_bytes, 0, (u32)HOME_OV_BAND_H * row_bytes);
-        memset((u8 *)base + (u32)HOME_OV_BAND_Y1 * row_bytes, 0, (u32)HOME_OV_BAND_H * row_bytes);
-        dcache_writeback_region((u8 *)base + (u32)HOME_OV_BAND_Y0 * row_bytes, (u32)HOME_OV_BAND_H * row_bytes);
-        dcache_writeback_region((u8 *)base + (u32)HOME_OV_BAND_Y1 * row_bytes, (u32)HOME_OV_BAND_H * row_bytes);
-        u32 render_t0 = tick_get();
-        bool rendered = tft_rgb_render_gui_to(base);
-        u32 render_ms = tick_get() - render_t0;
-        if (!rendered) {
-            printf("[HOME_OV] GUI overlay render failed page=%u ms=%u\n", p, render_ms);
-            ok = false;
-            break;
-        }
-        if (render_ms >= 80U) {
-            printf("[HOME_OV] page=%u render=%ums\n", p, render_ms);
-        }
-        dcache_invalidate_region((u8 *)base + (u32)HOME_OV_BAND_Y0 * row_bytes, (u32)HOME_OV_BAND_H * row_bytes);
-        dcache_invalidate_region((u8 *)base + (u32)HOME_OV_BAND_Y1 * row_bytes, (u32)HOME_OV_BAND_H * row_bytes);
+        printf("[HOME-A8] page=%u matte_ms=%u ok=%u\n", p, tick_get() - render_t0, ok);
+        if (!ok) break;
 
         home_ov_offsets[p][0] = cached;
-        const u8 *base_phys = (const u8 *)((u32)base & ~BIT(28));
-        for (u8 band = 0; band < 2 && ok; band++) {
-            u16 band_y = (band == 0) ? HOME_OV_BAND_Y0 : HOME_OV_BAND_Y1;
-            for (u16 r = 0; r < HOME_OV_BAND_H && ok; r += HOME_OV_CHUNK_ROWS) {
-                u16 rows = HOME_OV_BAND_H - r;
-                if (rows > HOME_OV_CHUNK_ROWS) {
-                    rows = HOME_OV_CHUNK_ROWS;
+        for (u16 row = 0; row < GUI_SCREEN_HEIGHT && ok; row += HOME_OV_CHUNK_ROWS) {
+            u32 offset = (u32)row * row_bytes;
+            u32 bytes = HOME_OV_CHUNK_ROWS * row_bytes;
+            home_ov_dma_copy(home_ov_rows[0], base_phys + offset, bytes);
+            home_ov_dma_copy(home_ov_rows[1], scratch_phys + offset, bytes);
+            for (u16 i = 0; i < HOME_OV_CHUNK_ROWS; i++) {
+                u32 start = cached;
+                ok = home_ov_encode_row(home_ov_rows[1][i], home_ov_rows[0][i], &cached, &partial);
+                if (!ok) {
+                    printf("[HOME_OV] cache overflow page=%u row=%u used=%u/%u words\n",
+                           p, row + i, cached, HOME_OV_CACHE_WORDS);
+                    break;
                 }
-                home_ov_dma_copy(&home_ov_rows[0][0][0],
-                                 base_phys + (u32)(band_y + r) * row_bytes,
-                                 (u32)rows * row_bytes);
-                for (u16 i = 0; i < rows; i++) {
-                    ok = home_ov_encode_row(home_ov_rows[0][i], &cached);
-                    if (!ok) {
-                        printf("[HOME_OV] cache overflow page=%u used=%u/%u words\n",
-                               p, cached, HOME_OV_CACHE_WORDS);
-                        break;
-                    }
-                    home_ov_offsets[p][band * HOME_OV_BAND_H + r + i + 1] = cached;
+                if (cached == start + 1U && home_ov_cache[start] == GUI_SCREEN_WIDTH) {
+                    // An entirely transparent row leaves the background intact.
+                    cached = start;
+                } else {
+                    home_ov_chunk_pages[row / HOME_OV_CHUNK_ROWS] |= BIT(p);
                 }
+                home_ov_offsets[p][row + i + 1U] = cached;
             }
         }
     }
 
-    // 渲染静态背景层
     if (ok) {
-        for (u8 p = 0; p < HOME_PAGE_CNT; p++) {
-            for (u8 i = 0; i < 4; i++) {
-                if (home_icons[p][i]) {
-                    compo_picturebox_set_visible(home_icons[p][i], false);
-                }
+        for (u8 p = 1; p < HOME_PAGE_CNT; p++) {
+            memcpy(home_ov_offsets[p], home_ov_offsets[0], sizeof(home_ov_offsets[0]));
+        }
+        const u8 all_pages = (u8)((1U << HOME_PAGE_CNT) - 1U);
+        for (u16 i = 0; i < HOME_OV_CHUNK_CNT; i++) {
+            if (home_ov_chunk_pages[i] & BIT(0)) {
+                home_ov_chunk_pages[i] = all_pages;
             }
         }
+    }
+
+    widget_set_visible(home_ov_matte, false);
+
+    // 渲染静态背景层(包含左侧固定导航栏)
+    if (ok) {
+        widget_set_visible(frm->page_body, false);
         widget_set_visible(frm->icon, true);
+        home_nav_set_visible(true);
         u32 frame_bytes = (u32)GUI_SCREEN_WIDTH * GUI_SCREEN_HEIGHT * sizeof(u16);
         memset(base, 0, frame_bytes);
         dcache_writeback_region(base, frame_bytes);
@@ -1473,23 +1499,11 @@ bool func_user_home_overlay_prepare(compo_form_t *frm, s16 page_offset)
         if (!ok) {
             printf("[HOME_OV] GUI background render failed\n");
         }
-        if (ok) {
-            // 预铺两块显示帧的静态背景, 避免滑动时第一次用另一帧触发整帧拷贝卡顿
-            for (u32 i = 0; i < 2; i++) {
-                home_ov_init_frame((void *)tft_rgb_video_frame(i));
-            }
-        }
+        widget_set_visible(frm->page_body, true);
     }
 
-    // 恢复控件可见性/翻页偏移
-    for (u8 p = 0; p < HOME_PAGE_CNT; p++) {
-        for (u8 i = 0; i < 4; i++) {
-            if (home_icons[p][i]) {
-                compo_picturebox_set_visible(home_icons[p][i], true);
-            }
-        }
-    }
     widget_set_visible(frm->icon, true);
+    home_nav_set_visible(true);
     widget_page_set_client(frm->page_body, page_offset, 0);
 
     if (!ok) {
@@ -1501,8 +1515,13 @@ bool func_user_home_overlay_prepare(compo_form_t *frm, s16 page_offset)
     home_ov_de_probe();
     os_mutex_gui_release();
     home_ov_valid = true;
-    printf("[HOME_OV] overlay cache=%u bytes, blend=%s\n",
-           cached * sizeof(u16), home_ov_de_available ? "DE" : "CPU");
+    printf("[HOME-A8] partial_pixels=%u cache_bytes=%u\n", partial, cached * sizeof(u16));
+    u16 active = 0;
+    for (u16 i = 0; i < HOME_OV_CHUNK_CNT; i++) {
+        if (home_ov_chunk_pages[i]) ++active;
+    }
+    printf("[HOME_OV] full-page A8 cache=%u bytes, chunks=%u/%u, blend=%s\n",
+           cached * sizeof(u16), active, HOME_OV_CHUNK_CNT, home_ov_de_available ? "DE" : "CPU");
     return true;
 }
 
@@ -1540,12 +1559,13 @@ static void home_ov_init_frame(void *frame)
     }
 }
 
-static u32 home_ov_chunk_offset(u32 ci, u32 row_bytes)
+static u32 home_ov_next_chunk(u32 index, const u8 *previous, u8 pages)
 {
-    u8 band = (u8)(ci / HOME_OV_CHUNKS_PER_BAND);
-    u16 r = (u16)((ci % HOME_OV_CHUNKS_PER_BAND) * HOME_OV_CHUNK_ROWS);
-    u16 y = (u16)((band == 0 ? HOME_OV_BAND_Y0 : HOME_OV_BAND_Y1) + r);
-    return (u32)y * row_bytes;
+    while (index < HOME_OV_CHUNK_CNT &&
+           !previous[index] && !(home_ov_chunk_pages[index] & pages)) {
+        ++index;
+    }
+    return index;
 }
 
 bool func_user_home_overlay_compose(void *frame, s16 page_offset)
@@ -1558,6 +1578,18 @@ bool func_user_home_overlay_compose(void *frame, s16 page_offset)
     u8 *dst_phys = (u8 *)((u32)frame & ~BIT(28));
     const u8 *base_phys = (const u8 *)((u32)home_ov_base & ~BIT(28));
 
+    u8 frame_idx;
+    for (frame_idx = 0; frame_idx < 2; ++frame_idx) {
+        if (tft_rgb_video_frame(frame_idx) == frame) break;
+    }
+    if (frame_idx == 2) return false;
+
+    u8 pages = 0;
+    for (s16 p = 0; p < HOME_PAGE_CNT; ++p) {
+        s16 shift = p * GUI_SCREEN_WIDTH + page_offset;
+        if (shift > -GUI_SCREEN_WIDTH && shift < GUI_SCREEN_WIDTH) pages |= BIT(p);
+    }
+    u8 *previous = home_ov_frame_chunks[frame_idx];
     home_ov_init_frame(frame);
 
     // GPDMA0 是 GUI 的 DMA 通道, 双槽流水期间与 GUI 互斥
@@ -1565,21 +1597,22 @@ bool func_user_home_overlay_compose(void *frame, s16 page_offset)
     home_ov_dma0_t pending = {0};
 
     // 预取第 0 块背景
-    home_ov_dma_copy(&home_ov_rows[0][0][0],
-                     base_phys + home_ov_chunk_offset(0, row_bytes), chunk_bytes);
+    u32 ci = home_ov_next_chunk(0, previous, pages);
+    if (ci < HOME_OV_CHUNK_CNT) {
+        home_ov_dma_copy(home_ov_rows[0], base_phys + ci * chunk_bytes, chunk_bytes);
+    }
 
-    for (u32 ci = 0; ci < HOME_OV_CHUNK_CNT; ci++) {
-        u8 slot = (u8)(ci & 1U);
-        u8 band = (u8)(ci / HOME_OV_CHUNKS_PER_BAND);
-        u16 r = (u16)((ci % HOME_OV_CHUNKS_PER_BAND) * HOME_OV_CHUNK_ROWS);
-        u32 off = home_ov_chunk_offset(ci, row_bytes);
-        const u8 *base_ptr = base_phys + off;
-        u8 *dst_ptr = dst_phys + off;
+    for (u8 slot = 0; ci < HOME_OV_CHUNK_CNT; slot ^= 1U) {
+        u32 next = home_ov_next_chunk(ci + 1U, previous, pages);
+        bool has_overlay = (home_ov_chunk_pages[ci] & pages) != 0;
+        u16 row = (u16)(ci * HOME_OV_CHUNK_ROWS);
+        const u8 *base_ptr = base_phys + ci * chunk_bytes;
+        u8 *dst_ptr = dst_phys + ci * chunk_bytes;
         u16 *cur = &home_ov_rows[slot][0][0];
         bool prefetched = false;
 
-        if (home_ov_de_available) {
-            home_ov_de_prepare_rows(page_offset, band, r, HOME_OV_CHUNK_ROWS);
+        if (has_overlay && home_ov_de_available) {
+            home_ov_de_prepare_rows(page_offset, row, HOME_OV_CHUNK_ROWS);
             home_ov_de_job_t job;
             bool started = home_ov_de_start(&job, cur, cur,
                                             &home_ov_de_color[0][0], &home_ov_de_alpha[0][0],
@@ -1587,9 +1620,9 @@ bool func_user_home_overlay_compose(void *frame, s16 page_offset)
             if (started) {
                 // DE 运行期间: 等上一块写回完成, 并预取下一块背景
                 home_ov_dma0_finish(&pending);
-                if (ci + 1U < HOME_OV_CHUNK_CNT) {
+                if (next < HOME_OV_CHUNK_CNT) {
                     home_ov_dma_copy(&home_ov_rows[slot ^ 1U][0][0],
-                                     base_phys + home_ov_chunk_offset(ci + 1U, row_bytes),
+                                     base_phys + next * chunk_bytes,
                                      chunk_bytes);
                     prefetched = true;
                 }
@@ -1598,28 +1631,30 @@ bool func_user_home_overlay_compose(void *frame, s16 page_offset)
                     home_ov_de_available = false;
                     printf("[HOME_OV-DE] timeout pend=%08x, fallback CPU\n", pend);
                     home_ov_dma_copy(cur, base_ptr, chunk_bytes);
-                    home_ov_cpu_rows(home_ov_rows[slot], page_offset, band, r, HOME_OV_CHUNK_ROWS);
+                    home_ov_cpu_rows(home_ov_rows[slot], page_offset, row, HOME_OV_CHUNK_ROWS);
                 }
             } else {
                 home_ov_de_available = false;
                 printf("[HOME_OV-DE] start busy, fallback CPU\n");
-                home_ov_cpu_rows(home_ov_rows[slot], page_offset, band, r, HOME_OV_CHUNK_ROWS);
+                home_ov_cpu_rows(home_ov_rows[slot], page_offset, row, HOME_OV_CHUNK_ROWS);
             }
-        } else {
-            home_ov_cpu_rows(home_ov_rows[slot], page_offset, band, r, HOME_OV_CHUNK_ROWS);
+        } else if (has_overlay) {
+            home_ov_cpu_rows(home_ov_rows[slot], page_offset, row, HOME_OV_CHUNK_ROWS);
         }
 
         if (!prefetched) {
             home_ov_dma0_finish(&pending);
-            if (ci + 1U < HOME_OV_CHUNK_CNT) {
+            if (next < HOME_OV_CHUNK_CNT) {
                 home_ov_dma_copy(&home_ov_rows[slot ^ 1U][0][0],
-                                 base_phys + home_ov_chunk_offset(ci + 1U, row_bytes),
+                                 base_phys + next * chunk_bytes,
                                  chunk_bytes);
             }
         }
 
         // 异步写回当前块到显示帧, 下一次迭代处理另一槽时再等待完成
         home_ov_dma0_start(&pending, dst_ptr, cur, chunk_bytes);
+        previous[ci] = has_overlay;
+        ci = next;
     }
 
     home_ov_dma0_finish(&pending);
@@ -1628,26 +1663,56 @@ bool func_user_home_overlay_compose(void *frame, s16 page_offset)
 }
 #endif
 
-//创建用户主页窗体：固定背景 + 4 页可滑动图标
+//创建用户主页窗体：固定背景 + 左侧固定导航栏 + 4 页可滑动按钮
 compo_form_t *func_user_home_form_create(void)
 {
     compo_form_t *frm = compo_form_create(true);
 
     //固定背景：挂在外层 page，不随 page_body 滑动
     compo_form_set_bg(frm, UI_BUF_BGIMG_BEACH_BIN);
+#if HOME_OVERLAY_DRAW_EN && TFT_RGB_DOUBLE_BUFFER_TEST
+    home_ov_matte = widget_rect_create(frm->page_body);
+    if (home_ov_matte) {
+        widget_set_location(home_ov_matte, GUI_SCREEN_CENTER_X, GUI_SCREEN_CENTER_Y,
+                            GUI_SCREEN_WIDTH, GUI_SCREEN_HEIGHT);
+        widget_set_visible(home_ov_matte, false);
+    }
+#endif
 
-    //4 页内容：横向排开放在 page_body 上，随翻页滚动
-    for (u8 page = 0; page < HOME_PAGE_CNT; page++) {
-        s16 cx = GUI_SCREEN_CENTER_X + page * GUI_SCREEN_WIDTH;
+    //左侧固定导航栏(挂在外层 page，不随 page_body 滑动)
+    home_nav_bar = widget_image_create(frm->page, UI_BUF_BG_SHUTIAO_BIN);
+    if (home_nav_bar) {
+        widget_set_pos(home_nav_bar, HOME_NAV_W / 2, GUI_SCREEN_CENTER_Y);
+    }
+    for (u8 i = 0; i < HOME_NAV_ICON_CNT; i++) {
+        home_nav_icons[i] = widget_image_create(frm->page, home_nav_icon_res[i]);
+        if (home_nav_icons[i]) {
+            s16 ny = (s16)((GUI_SCREEN_HEIGHT - HOME_NAV_BAR_H) / 2 +
+                           HOME_NAV_BAR_H * (2 * i + 1) / (HOME_NAV_ICON_CNT * 2));
+            widget_set_pos(home_nav_icons[i], HOME_NAV_W / 2, ny);
+        }
+    }
 
-        for (u8 row = 0; row < 2; row++) {
-            for (u8 col = 0; col < 2; col++) {
-                u8 idx = row * 2 + col;
-                compo_picturebox_t *icon = compo_picturebox_create(frm, home_page_icons[page][idx]);
-                compo_picturebox_set_pos(icon,
-                    cx + (col ? HOME_ICON_X_OFS : -HOME_ICON_X_OFS),
-                    GUI_SCREEN_CENTER_Y + (row ? HOME_ICON_Y_OFS : -HOME_ICON_Y_OFS));
-                home_icons[page][idx] = icon;
+    //4 页内容布局相同，只创建一套控件实例(挂在 page_body 上随翻页滚动)；
+    //overlay prepare 会把第 0 页渲染结果共享给 1~3 页，避免超出组件/控件池上限
+    for (u8 row = 0; row < HOME_BTN_ROW_CNT; row++) {
+        for (u8 col = 0; col < HOME_BTN_COL_CNT; col++) {
+            s16 bx = (s16)(HOME_BTN_X0 + col * HOME_BTN_W);
+            s16 by = (s16)(HOME_BTN_Y0 + row * HOME_BTN_H);
+
+            compo_picturebox_t *btn_bg = compo_picturebox_create(frm, UI_BUF_BG_FANGKUAI_BIN);
+            compo_picturebox_set_pos(btn_bg, bx, by);
+
+            compo_picturebox_t *btn_icon = compo_picturebox_create(frm, UI_BUF_ICON_DUOYUN_BIN);
+            compo_picturebox_set_pos(btn_icon, bx, (s16)(by - HOME_BTN_ICON_DY));
+
+            compo_label_t *btn_num = compo_label_create(frm, 3);
+            if (btn_num) {
+                compo_label_set_align_center(btn_num, true);
+                compo_label_set_font(btn_num, UI_BUF_0FONT_FONT_NUM_38_BIN);
+                compo_label_set(btn_num, "28");
+                compo_label_set_forecolor(btn_num, COLOR_WHITE);
+                compo_label_set_pos(btn_num, bx, (s16)(by + HOME_BTN_TEXT_DY));
             }
         }
     }

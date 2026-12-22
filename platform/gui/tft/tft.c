@@ -52,6 +52,27 @@ static u32 rgb_db_front;
 static volatile u32 rgb_db_scanning_next;
 static volatile u32 rgb_db_ready;
 static u32 rgb_db_render;
+static volatile u32 rgb_db_display_frames;    // 实际显示出来的帧计数(每次翻页+1)
+
+// 单帧绘制耗时统计(ms): 从发起绘制到 tft_frame_end 完成
+static volatile u32 rgb_db_draw_t0_ms;
+static u32 rgb_db_draw_last_ms;
+static u32 rgb_db_draw_sum_ms;
+static u32 rgb_db_draw_max_ms;
+static u32 rgb_db_draw_cnt;
+static u32 rgb_db_draw_report_ms;
+// 分段统计: gui_refresh 耗时 / GPU 渲染耗时(frame_start->frame_end) / 排队等待
+static volatile u32 rgb_db_refresh_ms;
+static volatile u32 rgb_db_render_t0_ms;
+static volatile u32 rgb_db_render_ms;
+static u32 rgb_db_refresh_sum_ms;
+static u32 rgb_db_render_sum_ms;
+static u32 rgb_db_queue_sum_ms;
+
+u32 tft_rgb_display_frame_cnt(void)
+{
+    return rgb_db_display_frames;
+}
 
 typedef enum {
     RGB_OVERLAY_IDLE,
@@ -302,6 +323,37 @@ static void tft_rgb_double_buffer_start(void)
     rgb_db_scanning_next = 0;
     rgb_db_ready = 0;
     rgb_db_state = RGB_DB_IDLE;
+    rgb_db_draw_report_ms = tick_get();
+}
+
+
+static void tft_rgb_draw_stat_report(void)
+{
+    u32 now = tick_get();
+    if (rgb_db_draw_report_ms == 0) {
+        rgb_db_draw_report_ms = now;
+        return;
+    }
+    if ((u32)(now - rgb_db_draw_report_ms) < 1000U) {
+        return;
+    }
+    rgb_db_draw_report_ms = now;
+
+    u32 cnt = rgb_db_draw_cnt;
+    if (cnt) {
+        u32 avg_x10 = rgb_db_draw_sum_ms * 10U / cnt;
+        printf("[DRAW] frames=%u last=%ums avg=%u.%01ums max=%ums render=%ums queue=%ums refresh=%ums\n",
+               cnt, rgb_db_draw_last_ms, avg_x10 / 10U, avg_x10 % 10U,
+               rgb_db_draw_max_ms,
+               rgb_db_render_sum_ms / cnt, rgb_db_queue_sum_ms / cnt,
+               rgb_db_refresh_sum_ms / cnt);
+    }
+    rgb_db_draw_cnt = 0;
+    rgb_db_draw_sum_ms = 0;
+    rgb_db_draw_max_ms = 0;
+    rgb_db_render_sum_ms = 0;
+    rgb_db_queue_sum_ms = 0;
+    rgb_db_refresh_sum_ms = 0;
 }
 
 static void tft_rgb_start_next_draw(void)
@@ -322,7 +374,9 @@ static void tft_rgb_start_next_draw(void)
 
         rgb_db_render = address;
         gpu_share_tft_init(false, true, (void *)address, GUI_SCREEN_WIDTH);
+        rgb_db_draw_t0_ms = tick_get();
         gui_refresh();
+        rgb_db_refresh_ms = tick_get() - rgb_db_draw_t0_ms;
         rgb_db_state = RGB_DB_REQUEST;
         os_gui_draw_force();
         break;
@@ -396,10 +450,13 @@ void tft_rgb_double_buffer_poll(void)
         return;
     }
 
+    tft_rgb_draw_stat_report();
+
     u32 scanning_next = rgb_db_scanning_next;
     if (scanning_next && LCDADR == scanning_next) {
         rgb_db_front = scanning_next;
         rgb_db_scanning_next = 0;
+        rgb_db_display_frames++;
 #if defined(UI_BUF_JPG_DEER_26_JPG)
         if (rgb_video_mode) {
             rgb_video_latched++;
@@ -408,6 +465,19 @@ void tft_rgb_double_buffer_poll(void)
     }
 
     if (rgb_db_state == RGB_DB_DRAWN) {
+        u32 draw_ms = tick_get() - rgb_db_draw_t0_ms;
+        u32 render_ms = rgb_db_render_ms;
+        u32 refresh_ms = rgb_db_refresh_ms;
+        u32 queue_ms = draw_ms > render_ms + refresh_ms ? draw_ms - render_ms - refresh_ms : 0U;
+        rgb_db_draw_last_ms = draw_ms;
+        rgb_db_draw_sum_ms += draw_ms;
+        rgb_db_render_sum_ms += render_ms;
+        rgb_db_refresh_sum_ms += refresh_ms;
+        rgb_db_queue_sum_ms += queue_ms;
+        if (draw_ms > rgb_db_draw_max_ms) {
+            rgb_db_draw_max_ms = draw_ms;
+        }
+        rgb_db_draw_cnt++;
         // Keep the most recent complete frame while the LCD waits for a flip.
         tft_rgb_publish_drawn();
         rgb_db_state = RGB_DB_IDLE;
@@ -583,6 +653,7 @@ void tft_frame_start(void)
         rgb_overlay_state = RGB_OVERLAY_DRAWING;
     }
     if (rgb_db_state == RGB_DB_REQUEST) {
+        rgb_db_render_t0_ms = tick_get();
         rgb_db_state = RGB_DB_DRAWING;
     }
 #endif
@@ -612,6 +683,7 @@ void tft_frame_end(void)
         rgb_overlay_state = RGB_OVERLAY_DONE;
     }
     if (rgb_db_state == RGB_DB_DRAWING) {
+        rgb_db_render_ms = tick_get() - rgb_db_render_t0_ms;
         rgb_db_state = RGB_DB_DRAWN;
     }
 #endif

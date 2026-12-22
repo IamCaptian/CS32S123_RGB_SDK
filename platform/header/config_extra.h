@@ -94,8 +94,8 @@
     #define GUI_SCREEN_HEIGHT               480
 #elif (GUI_SELECT == GUI_LCD_1024_600_OTP)
     // 参考厂家1024x600测试配置: 按1023宽驱动(1024宽时GPU绘制异常/看门狗复位)
-    #define GUI_SCREEN_WIDTH                1023
-    #define GUI_SCREEN_HEIGHT               600
+    #define GUI_SCREEN_WIDTH                480
+    #define GUI_SCREEN_HEIGHT               480
 #elif (GUI_SELECT == GUI_LCD_800_480_OTP)
     #define GUI_SCREEN_WIDTH                800
     #define GUI_SCREEN_HEIGHT               480

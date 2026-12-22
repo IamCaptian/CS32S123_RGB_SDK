@@ -24,6 +24,11 @@ static void uart_hello_task(void *param)
 
     (void)param;
 
+#if TFT_RGB_DOUBLE_BUFFER_TEST
+    u32 last_frames = tft_rgb_display_frame_cnt();
+    u32 last_tick = tick_get();
+#endif
+
     while (1) {
         user_uart1_transmit(msg, sizeof(msg) - 1);
         user_uart2_transmit(msg, sizeof(msg) - 1);
@@ -34,6 +39,20 @@ static void uart_hello_task(void *param)
                (int)user_uart2_get_rx_isr_cnt(),
                (int)user_uart2_get_rx_isr_last_len(),
                UART1CON, UART1CPND);
+
+#if TFT_RGB_DOUBLE_BUFFER_TEST
+        //后台每秒打印一次实际显示帧数和帧率
+        {
+            u32 frames = tft_rgb_display_frame_cnt();
+            u32 now = tick_get();
+            u32 elapsed = now - last_tick;
+            u32 delta = frames - last_frames;
+            u32 fps = elapsed ? (delta * 1000U / elapsed) : 0U;
+            printf("[FPS] frames=%u fps=%u\n", delta, fps);
+            last_frames = frames;
+            last_tick = now;
+        }
+#endif
 
         os_task_sleep(UART_HELLO_INTERVAL_MS);
     }

@@ -956,7 +956,9 @@ void lcd_drv_reg_init(lcd_drv_t *drv)
                             void* ramless_buf, u16 ramless_line_wid);
         gpu_share_tft_init(false, true, (void*)refersh_dma_buf, GUI_SCREEN_WIDTH);
         TRACE("refersh_dma_buf end:0x%x\n", refersh_dma_buf);
+#if (GUI_SELECT == GUI_LCD_1024_600_OTP) || (GUI_SELECT == GUI_LCD_800_480_OTP)
         tft_rgb_timing_dump(drv);
+#endif
 
         break;
 
@@ -1021,12 +1023,16 @@ void lcd_drv_clk_init(lcd_drv_t *drv)
         CLKDIVCON2 = (CLKDIVCON2 & ~(0xf << 28)) | (drv->param.rgb_drv_param.clk_div << 28);
         CLKCON3 = (CLKCON3 & ~(7 << 12)) | (drv->param.rgb_drv_param.clk_select << 12);
         CLKGAT3 |= BIT(8) | BIT(3) | BIT(2) |  BIT(0);                  //PAR EN, LCD SPI EN, DE EN, GPU EN
-        // 先给 LCD 一个真正的复位脉冲: 该位在软复位/重新下载后可能仍是 1,
-        // 只做 |= 并不会产生复位, 会导致 LCD 自动刷新模式偶发不正常。
+#if (GUI_SELECT == GUI_LCD_1024_600_OTP) || (GUI_SELECT == GUI_LCD_800_480_OTP)
+        // 仅 7 寸 OTP 屏需要复位脉冲: 该位在软复位/重新下载后可能仍是 1,
+        // 只做 |= 并不会产生复位, 会导致 OTP 屏自动刷新模式偶发不正常。
         RSTCON0 &= ~BIT(21);                                            //LCD Reset
         delay_ms(2);
+#endif
         RSTCON0 |= BIT(21) | BIT(16) | BIT(10);                         //LCD Release, DE Release, GPU Release
+#if (GUI_SELECT == GUI_LCD_1024_600_OTP) || (GUI_SELECT == GUI_LCD_800_480_OTP)
         delay_ms(2);
+#endif
         break;
 
     default:

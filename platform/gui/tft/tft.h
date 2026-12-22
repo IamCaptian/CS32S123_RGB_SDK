@@ -350,6 +350,7 @@ void tft_rgb_sync_probe(void);
 #if TFT_RGB_DOUBLE_BUFFER_TEST
 void tft_rgb_submit_before_gui(void);
 void tft_rgb_double_buffer_poll(void);
+u32 tft_rgb_display_frame_cnt(void);
 void tft_rgb_video_mode(bool enabled);
 bool tft_rgb_video_is_active(void);
 void *tft_rgb_video_acquire(void);

@@ -75,6 +75,20 @@ lcd_drv_t lcd_1024_600_otp_drv = {
     .param = {
         .rgb_drv_param = {
             .clk_select     = LCD_SELECT_XOSC_X2CLK,
+#if (GUI_SCREEN_WIDTH == 480) && (GUI_SCREEN_HEIGHT == 480)
+            // 480x480 测试时序: 48MHz / (1+1) = 24MHz。
+            // 24MHz / ((480+3+200+200) * (480+2+10+108)) = 45.3Hz,
+            // 与原 4 寸 SDK 时序一致, 降低 RGB 扫描占用的 PSRAM 带宽。
+            .clk_div        = 1,
+            .in_rgb         = LCD_IN_RGB565,
+            .out_rgb        = LCD_OUT_RGB888,
+            .vsync_width    = 2,
+            .vfront_proch   = 108,
+            .vback_porch    = 10,
+            .hsync_width    = 3,
+            .hfront_porch   = 200,
+            .hback_porch    = 200,
+#else
             // 48MHz / (0+1) = 48MHz。
             // 1344 x 635 x 56.2Hz = 48MHz, 与厂家 60Hz 时序基本一致。
             .clk_div        = 0,
@@ -86,6 +100,7 @@ lcd_drv_t lcd_1024_600_otp_drv = {
             .hsync_width    = 20,
             .hfront_porch   = 160,
             .hback_porch    = 140 + 20,         // HBP + HSW
+#endif
             .refersh_dma_buf = (lcd_color_t*)refersh_dma_buf,
             .refersh_dma_buf_size = GUI_SCREEN_WIDTH*GUI_SCREEN_HEIGHT*GUI_COLOR_DEPTH,
         },

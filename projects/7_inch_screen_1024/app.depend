@@ -2504,10 +2504,10 @@
 	"config_define.h"
 	"config_extra.h"
 
-1797248224 d:\cs32s123_rgb_sdk\platform\header\config_define.h
+1797390288 d:\cs32s123_rgb_sdk\platform\header\config_define.h
 	"config_define.h"
 
-1797332917 d:\cs32s123_rgb_sdk\platform\header\config_extra.h
+1797392512 d:\cs32s123_rgb_sdk\platform\header\config_extra.h
 
 1795154802 d:\cs32s123_rgb_sdk\platform\header\io_def.h
 	"global.h"
@@ -3002,12 +3002,12 @@
 
 1795154802 d:\cs32s123_rgb_sdk\platform\gui\components\compo_gif.h
 
-1797338136 d:\cs32s123_rgb_sdk\platform\gui\tft\tft.h
+1797418579 d:\cs32s123_rgb_sdk\platform\gui\tft\tft.h
 	"tft_drv.h"
 
 1795154802 d:\cs32s123_rgb_sdk\platform\gui\tft\tft_drv.h
 
-1795594432 d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp.h
+1797401260 d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp.h
 	"axs5106/axs5106.h"
 	"axs152x/axs152x.h"
 
@@ -4036,8 +4036,9 @@
 
 1795154802 d:\cs32s123_rgb_sdk\platform\gui\ctp\axs5106\gd9853_g2538b_axs5106_v01_03_20231106_app.h
 
-1796185454 source:d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp.c
+1797401263 source:d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp.c
 	"include.h"
+	"ctp_gt911.c"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp_chsc6x.c
 	"include.h"
@@ -4087,7 +4088,7 @@
 1797248235 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_800_st7265_prgb.c
 	"include.h"
 
-1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_drv.c
+1797338136 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_drv.c
 	"include.h"
 	"tft.h"
 
@@ -8890,9 +8891,9 @@
 1795662288 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\xcfg.h
 	"Output/bin/xcfg.h"
 
-1797338154 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\output\bin\xcfg.h
+1797491989 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\output\bin\xcfg.h
 
-1797338136 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\config.h
+1797418579 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\config.h
 	"config_define.h"
 	"config_extra.h"
 
@@ -8971,14 +8972,14 @@
 
 1795154802 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\res.h
 
-1796283911 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\ui.h
+1797388915 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\ui.h
 
 1795154802 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\ui_external.h
 
 1796132050 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\ui_compat.h
 	"ui.h"
 
-1797240670 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\functions\user_ui\func_user_home.h
+1797406267 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\functions\user_ui\func_user_home.h
 	"include.h"
 
 1797332919 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_1024_600_otp_prgb.c
@@ -9037,14 +9038,14 @@
 	"func.h"
 	"func_bt.h"
 
-1797240670 source:d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\functions\func.c
+1797401263 source:d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\functions\func.c
 	"include.h"
 	"func_menu.h"
 	"func_tbl.h"
 
 1795154802 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\functions\func_menu.h
 
-1795154802 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\functions\func_tbl.h
+1797388311 d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\functions\func_tbl.h
 
 1795762207 source:d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\functions\func_activity.c
 	"include.h"
@@ -9155,7 +9156,7 @@
 	"include.h"
 	"func.h"
 
-1796365640 source:d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\functions\func_clock.c
+1797406267 source:d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\functions\func_clock.c
 	"include.h"
 	"func.h"
 	"func_clock.h"
@@ -9575,7 +9576,7 @@
 1795154802 source:d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\i18n\lang_zh.c
 	"include.h"
 
-1797237730 source:d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\main.c
+1797418579 source:d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\main.c
 	"include.h"
 	"hooch_uart1_driver.h"
 	"hooch_uart2_driver.h"
@@ -9617,4 +9618,10 @@
 
 1797230693 source:d:\cs32s123_rgb_sdk\projects\7_inch_screen_1024\ram.ld
 	"config.h"
+
+1797406369 d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp_gt911.c
+	"include.h"
+
+1797339398 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_800_480_otp_prgb.c
+	"include.h"
 
