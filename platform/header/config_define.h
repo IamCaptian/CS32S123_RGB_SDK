@@ -58,6 +58,7 @@
 #define CTP_CST9217                     5
 #define CTP_JD9261T                     6
 #define CTP_GT911                       7
+#define CTP_CST816D                     8
 
 /*****************************************************************************
  * Module    : FLASH大小定义

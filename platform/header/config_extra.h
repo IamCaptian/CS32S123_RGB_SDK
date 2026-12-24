@@ -167,6 +167,8 @@
     #define TP_IIC_ADDR                     0x68
 #elif (CTP_SELECT == CTP_GT911)
     #define TP_IIC_ADDR                     0x5D                //GT911 7bit地址(对应8bit地址0xBA/0xBB, 复位时INT拉低选0x5D)
+#elif (CTP_SELECT == CTP_CST816D)
+    #define TP_IIC_ADDR                     0x15                //CST816D 7bit地址(对应8bit地址0x2A/0x2B)
 #endif
 
 #ifndef MODEM_CAT1_EN

@@ -12,7 +12,7 @@
 static tft_cb_t tft_cb;
 
 #if TFT_RGB_DOUBLE_BUFFER_TEST
-#if defined(UI_BUF_JPG_DEER_26_JPG)
+#if defined(UI_BUF_JPG_DEER_26_JPG) && VIDEO_PLAY_EN
 #define RGB_DB_FRAME_PREFIX_U16 32U
 #else
 #define RGB_DB_FRAME_PREFIX_U16 0U
@@ -86,7 +86,7 @@ static volatile u32 rgb_frame_start_cnt;
 static volatile u32 rgb_frame_end_cnt;
 static u32 rgb_overlay_last_ms;
 
-#if defined(UI_BUF_JPG_DEER_26_JPG)
+#if defined(UI_BUF_JPG_DEER_26_JPG) && VIDEO_PLAY_EN
 static bool rgb_video_mode;
 
 bool tft_rgb_video_is_active(void)
@@ -423,7 +423,7 @@ static void tft_rgb_try_submit(bool allow_short_wait)
     (void)allow_short_wait;
     return;
 #endif
-#if defined(UI_BUF_JPG_DEER_26_JPG) && !HOME_OVERLAY_DRAW_EN
+#if defined(UI_BUF_JPG_DEER_26_JPG) && VIDEO_PLAY_EN && !HOME_OVERLAY_DRAW_EN
     // AVI publishes only from the PA14-triggered TMR1 interrupt.
     if (rgb_video_mode) {
         return;
@@ -457,7 +457,7 @@ void tft_rgb_double_buffer_poll(void)
         rgb_db_front = scanning_next;
         rgb_db_scanning_next = 0;
         rgb_db_display_frames++;
-#if defined(UI_BUF_JPG_DEER_26_JPG)
+#if defined(UI_BUF_JPG_DEER_26_JPG) && VIDEO_PLAY_EN
         if (rgb_video_mode) {
             rgb_video_latched++;
         }
@@ -485,7 +485,7 @@ void tft_rgb_double_buffer_poll(void)
 
     tft_rgb_try_submit(true);
 
-#if defined(UI_BUF_JPG_DEER_26_JPG)
+#if defined(UI_BUF_JPG_DEER_26_JPG) && VIDEO_PLAY_EN
     if (rgb_video_mode) {
         return;
     }

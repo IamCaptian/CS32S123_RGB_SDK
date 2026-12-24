@@ -4,6 +4,9 @@
 #if (CTP_SELECT == CTP_GT911)
 #include "ctp_gt911.c"
 #endif
+#if (CTP_SELECT == CTP_CST816D)
+#include "ctp_cst816d.c"
+#endif
 
 #define TRACE_EN                0
 
@@ -77,6 +80,8 @@ void ctp_int_isr(void)
         ctp_jd9261t_readkick();
 #elif (CTP_SELECT == CTP_GT911)
         // GT911 由 ctp_poll 在主循环阻塞轮询读取, 这里只清端口中断标志
+#elif (CTP_SELECT == CTP_CST816D)
+        ctp_cst816d_readkick();
 #endif
     }
 }
@@ -263,6 +268,8 @@ void ctp_isr(void)
        }
 #elif (CTP_SELECT == CTP_GT911)
        press = 0;
+#elif (CTP_SELECT == CTP_CST816D)
+       press = ctp_cst816d_get_point(&ctp_cb.x, &ctp_cb.y);
 #endif
         if (press) {
             if (ctp_cb.flag_last) {
@@ -514,6 +521,8 @@ void ctp_init(void)
     res = ctp_jd9261t_init();
 #elif (CTP_SELECT == CTP_GT911)
     res = ctp_gt911_init();
+#elif (CTP_SELECT == CTP_CST816D)
+    res = ctp_cst816d_init();
 #endif
     if (!res) {
         TRACE("CTP ERROR!\n");
