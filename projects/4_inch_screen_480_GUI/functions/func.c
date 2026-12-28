@@ -2,6 +2,9 @@
 #include "func_menu.h"
 #include "func_tbl.h"
 #include "user_ui/func_user_time.h"
+#if TUYA_HOME_LAYOUT_EN
+#include "user_ui/Tuya_System_layout/tuya_home_layout.h"
+#endif
 
 #if TRACE_EN
 #define TRACE(...)              printf(__VA_ARGS__)
@@ -788,6 +791,21 @@ void evt_message(size_msg_t msg)
             }
         } break;
 #endif // FUNC_REC_AUTO_EN
+
+#if TUYA_HOME_LAYOUT_EN
+        default:
+            if (msg >= EVT_TUYA_LAYOUT_SWITCH_BASE &&
+                msg < (EVT_TUYA_LAYOUT_SWITCH_BASE + TUYA_LAYOUT_CNT)) {
+                tuya_layout_id_e id = (tuya_layout_id_e)(msg - EVT_TUYA_LAYOUT_SWITCH_BASE);
+                if (func_cb.sta == FUNC_CLOCK) {
+                    tuya_home_layout_switch(id);
+                } else {
+                    //非主页只切全局档位，返回主页时按新档位重建
+                    tuya_layout_switch(id);
+                }
+            }
+            break;
+#endif
     }
 }
 

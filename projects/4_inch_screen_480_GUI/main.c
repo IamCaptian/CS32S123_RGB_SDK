@@ -1,4 +1,5 @@
 #include "include.h"
+#include "hooch_uart0_cli.h"
 #include "hooch_uart1_driver.h"
 #include "hooch_uart2_driver.h"
 
@@ -202,6 +203,7 @@ int main(void)
 #endif //ASR_STACK_EN
 
     bsp_sys_init();
+    hooch_uart0_cli_init();                     //日志口 UART0 双线 CLI: TX=PB3, RX=PB4
     user_uart1_init();                          //高速串口 HSUT0: TX=PB1, RX=PB0, 9600
     user_uart2_init(1);                         //UART1外设: TX=PB8, RX=PB9, 9600
                                                 //mode 必须为 1: 这版 SDK 的 uart_init 要求 rx_isr 非空

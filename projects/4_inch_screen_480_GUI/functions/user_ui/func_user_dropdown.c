@@ -69,7 +69,7 @@ static compo_form_t *func_user_dropdown_form_create(user_dropdown_t *dd)
         s16 x = GUI_SCREEN_CENTER_X + ((i & 1) ? DROPDOWN_ICON_DX : -DROPDOWN_ICON_DX);
         s16 y = (i < 2) ? DROPDOWN_ICON_Y_TOP : DROPDOWN_ICON_Y_BOT;
 
-        widget_icon_t *icon_bg = widget_icon_create(panel, UI_BUF_HOME_ICON_HOME_BTN_BG_TYPE1_RELEASE_BIN);
+        widget_icon_t *icon_bg = widget_icon_create(panel, UI_BUF_HOME_ICON_HOME_BTN_BG_TYPE2_RELEASE_BIN);
         widget_set_pos(icon_bg, x, y);
         widget_set_alpha(icon_bg, 0xC0);
 

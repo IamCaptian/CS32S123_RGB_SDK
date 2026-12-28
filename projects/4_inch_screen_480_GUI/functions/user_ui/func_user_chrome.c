@@ -13,6 +13,8 @@
 #define NAVBAR_BAR_CY           (GUI_SCREEN_HEIGHT - NAVBAR_BAR_H / 2)     //底部对齐
 #define TAB_ICON_STEP           (NAVBAR_BAR_W / USER_PAGE_CNT)
 #define TAB_ICON_X(i)           (NAVBAR_BAR_LEFT + TAB_ICON_STEP / 2 + (i) * TAB_ICON_STEP)
+#define TOP_TIME_CY             18                  //顶部小时间中心 Y
+#define TOP_TIME_FONT           UI_BUF_0FONT_TOP_TIME_FONT_17_BIN     //顶部小时间字体
 
 //页间滑动动画参数
 #define PAGE_SLIDE_TICK_MS      18
@@ -78,6 +80,19 @@ static void user_page_chrome_visible(bool visible)
     }
     if (user_page_chrome.time_small.min) {
         widget_set_visible(user_page_chrome.time_small.min, visible);
+    }
+}
+
+//显示/隐藏公共底部导航栏(背景条 + 页签图标)，不影响顶部小时间
+void func_user_page_navbar_set_visible(bool visible)
+{
+    if (user_page_chrome.bar) {
+        widget_set_visible(user_page_chrome.bar, visible);
+    }
+    for (u8 i = 0; i < USER_PAGE_CNT; i++) {
+        if (user_page_chrome.tabs[i]) {
+            widget_set_visible(user_page_chrome.tabs[i], visible);
+        }
     }
 }
 
@@ -295,10 +310,10 @@ compo_form_t *func_user_page_form_create(u8 active_idx)
     compo_form_t *frm = compo_form_create(true);
 
     //1) 固定背景：全屏背景图，放在窗体最外层 page
-    compo_form_set_bg(frm, UI_BUF_HOME_BG_IMG_BIN);
+    compo_form_set_bg(frm, UI_BUF_WALLPAPER_HOME_BG_IMG_BIN);
 
     //2) 固定导航栏：背景条 + 5 个页签图标（也在最外层 page）
-    widget_icon_t *bar = widget_icon_create(frm->page, UI_BUF_NAVIGATION_BAR_ICON_NAVBAR_BG_IMG_BIN);
+    widget_icon_t *bar = widget_icon_create(frm->page, UI_BUF_XIAOMI_BAR_DEFAULE_NAVBAR_BG_IMG_BIN);
     widget_set_pos(bar, GUI_SCREEN_CENTER_X, NAVBAR_BAR_CY);
     widget_set_alpha(bar, 0x80);        //50% 透明度
 
@@ -311,7 +326,7 @@ compo_form_t *func_user_page_form_create(u8 active_idx)
 
     //顶部正中心小时间（同时注册到全局时间控件）
     func_user_time_view_create(&user_page_chrome.time_small, USER_TIME_TOP, frm->page,
-                               UI_BUF_0FONT_FONT_NUM_24_BIN, 28);
+                               TOP_TIME_FONT, TOP_TIME_CY);
 
     //记录公共框架控件，供滑动转场时控制目标页 chrome 显隐
     user_page_chrome.frm = frm;

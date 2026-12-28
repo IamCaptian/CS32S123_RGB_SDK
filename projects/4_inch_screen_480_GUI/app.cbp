@@ -53,6 +53,7 @@
 			<Add directory="../../platform/gui/ctp/axs5106" />
 			<Add directory="functions/common" />
 			<Add directory="functions/user_ui" />
+			<Add directory="functions/user_ui/Tuya_System_layout" />
 			<Add directory="../../platform/libs/alipay_secure_sdk/hal/cert" />
 			<Add directory="../../platform/modules/yj" />
 			<Add directory="../../platform/modules/awk_map" />
@@ -1064,6 +1065,14 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="functions/user_ui/func_user_dropdown.h" />
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_layout_manage.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_layout_manage.h" />
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_home_layout.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_home_layout.h" />
 		<Unit filename="functions/func.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -1487,6 +1496,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../seawin_expand/hooch_driver/hooch_uart2_driver.h" />
+		<Unit filename="../../seawin_expand/hooch_driver/hooch_uart0_cli.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../seawin_expand/hooch_driver/hooch_uart0_cli.h" />
 		<Extensions />
 	</Project>
 </CodeBlocks_project_file>

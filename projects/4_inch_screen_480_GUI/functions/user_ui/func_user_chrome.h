@@ -19,4 +19,7 @@ compo_form_t *func_user_page_form_create(u8 active_idx);
 //处理公共导航栏点击/滑动切页，返回 true 表示消息已消费
 bool func_user_page_message(u8 active_idx, size_msg_t msg);
 
+//显示/隐藏公共底部导航栏(背景条 + 页签图标)，不影响顶部小时间
+void func_user_page_navbar_set_visible(bool visible);
+
 #endif // _FUNC_USER_CHROME_H

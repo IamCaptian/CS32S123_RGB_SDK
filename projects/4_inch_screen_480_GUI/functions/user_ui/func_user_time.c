@@ -1,6 +1,9 @@
 #include "include.h"
 #include "func_user_time.h"
 
+//冒号两侧额外间距(像素)，可按需要调整
+#define USER_TIME_COLON_GAP     4
+
 //已注册的时间控件：顶部小时间 + 主页大时间
 static user_time_view_t user_time_views[2];
 static bool user_time_register_en = true;
@@ -11,18 +14,25 @@ static void func_user_time_view_layout(user_time_view_t *view)
     area_t h_area = widget_text_get_area(view->hour);
     area_t c_area = widget_text_get_area(view->colon);
     area_t m_area = widget_text_get_area(view->min);
-    s16 total = h_area.wid + c_area.wid + m_area.wid;
+    s16 gap = USER_TIME_COLON_GAP;
+    s16 total = h_area.wid + gap + c_area.wid + gap + m_area.wid;
     s16 left = GUI_SCREEN_CENTER_X - total / 2;
+    s16 hour_x = left + h_area.wid / 2;
+    s16 colon_x = left + h_area.wid + gap + c_area.wid / 2;
+    s16 min_x = left + h_area.wid + gap + c_area.wid + gap + m_area.wid / 2;
 
-    widget_set_pos(view->hour, left + h_area.wid / 2, view->y);
-    widget_set_pos(view->colon, left + h_area.wid + c_area.wid / 2, view->y);
-    widget_set_pos(view->min, left + h_area.wid + c_area.wid + m_area.wid / 2, view->y);
+    widget_set_pos(view->hour, hour_x, view->y);
+    widget_set_pos(view->colon, colon_x, view->y);
+    widget_set_pos(view->min, min_x, view->y);
 }
 
 //刷新单个时间控件：时/分变化才改文字，冒号按闪烁相位显隐
 static void func_user_time_view_refresh(user_time_view_t *view, u8 hour, u8 min, bool colon_on)
 {
     if (view->hour == NULL || view->colon == NULL || view->min == NULL) {
+        return;
+    }
+    if (view->hidden) {
         return;
     }
 
@@ -86,6 +96,23 @@ void func_user_time_view_create(user_time_view_t *view, u8 id, widget_page_t *pa
     if (user_time_register_en && id < (sizeof(user_time_views) / sizeof(user_time_views[0]))) {
         user_time_views[id] = *view;
     }
+}
+
+//整体显示/隐藏指定注册位置的时间控件组
+void func_user_time_set_visible(u8 id, bool visible)
+{
+    if (id >= (sizeof(user_time_views) / sizeof(user_time_views[0]))) {
+        return;
+    }
+    user_time_view_t *view = &user_time_views[id];
+    if (view->hour == NULL || view->colon == NULL || view->min == NULL) {
+        return;
+    }
+
+    view->hidden = !visible;
+    widget_set_visible(view->hour, visible);
+    widget_set_visible(view->min, visible);
+    widget_set_visible(view->colon, visible && (view->blink ? view->colon_on : true));
 }
 
 //刷新所有已注册时间控件（由 MSG_SYS_1S 统一调用）

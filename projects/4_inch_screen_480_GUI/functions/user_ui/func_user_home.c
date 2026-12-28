@@ -3,7 +3,11 @@
 #include "func_user_home.h"
 #include "func_user_chrome.h"
 #include "func_user_time.h"
+#if TUYA_HOME_LAYOUT_EN
+#include "Tuya_System_layout/tuya_home_layout.h"
+#endif
 
+#if !TUYA_HOME_LAYOUT_EN
 //主页按钮图标（仅用于占位区分页面）
 static const u32 home_btn_icon[4] = {
     UI_BUF_HOME_ICON_HOME_ICON_AWAY_BIN,
@@ -11,10 +15,14 @@ static const u32 home_btn_icon[4] = {
     UI_BUF_HOME_ICON_HOME_ICON_VIDEO_BIN,
     UI_BUF_HOME_ICON_HOME_ICON_READ_BIN,
 };
+#endif
 
 //创建用户主页窗体
 compo_form_t *func_user_home_form_create(void)
 {
+#if TUYA_HOME_LAYOUT_EN
+    return tuya_home_form_create();
+#else
     compo_form_t *frm = func_user_page_form_create(USER_PAGE_HOME);
 
     //主页大时间
@@ -39,7 +47,7 @@ compo_form_t *func_user_home_form_create(void)
         s16 x = GUI_SCREEN_CENTER_X + (i ? 125 : -125);
         s16 y = 300;
         //图标底部背景，75% 不透明度
-        widget_icon_t *bg = widget_icon_create(frm->page_body, UI_BUF_HOME_ICON_HOME_BTN_BG_TYPE1_RELEASE_BIN);
+        widget_icon_t *bg = widget_icon_create(frm->page_body, UI_BUF_HOME_ICON_HOME_BTN_BG_TYPE2_RELEASE_BIN);
         widget_set_pos(bg, x, y);
         widget_set_alpha(bg, 0xC0);
 
@@ -48,13 +56,14 @@ compo_form_t *func_user_home_form_create(void)
     }
 
     return frm;
+#endif
 }
 
 //创建带 50% 透明底图的页面图标
 void func_user_page_icon_create(compo_form_t *frm, u32 res, s16 x, s16 y)
 {
     //图标底部背景，75% 不透明度
-    widget_icon_t *bg = widget_icon_create(frm->page_body, UI_BUF_HOME_ICON_HOME_BTN_BG_TYPE1_RELEASE_BIN);
+    widget_icon_t *bg = widget_icon_create(frm->page_body, UI_BUF_HOME_ICON_HOME_BTN_BG_TYPE2_RELEASE_BIN);
     widget_set_pos(bg, x, y);
     widget_set_alpha(bg, 0xC0);
 

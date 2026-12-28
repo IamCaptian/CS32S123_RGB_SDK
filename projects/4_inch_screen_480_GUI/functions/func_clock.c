@@ -3,6 +3,7 @@
 #include "func_clock.h"
 #include "user_ui/func_user_home.h"
 #include "user_ui/func_user_chrome.h"
+#include "user_ui/Tuya_System_layout/tuya_home_layout.h"
 
 #if TRACE_EN
 #define TRACE(...)              printf(__VA_ARGS__)
@@ -147,6 +148,11 @@ static void func_clock_process(void)
 //主页功能消息处理
 static void func_clock_message(size_msg_t msg)
 {
+#if TUYA_HOME_LAYOUT_EN
+    if (tuya_home_message(msg)) {
+        return;
+    }
+#endif
     if (func_user_page_message(USER_PAGE_HOME, msg)) {
         return;
     }

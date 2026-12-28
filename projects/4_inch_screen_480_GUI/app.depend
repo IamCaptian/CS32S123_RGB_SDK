@@ -2504,10 +2504,10 @@
 	"config_define.h"
 	"config_extra.h"
 
-1797226854 d:\cs32s123_rgb_sdk\platform\header\config_define.h
+1798010550 d:\cs32s123_rgb_sdk\platform\header\config_define.h
 	"config_define.h"
 
-1797226854 d:\cs32s123_rgb_sdk\platform\header\config_extra.h
+1798010550 d:\cs32s123_rgb_sdk\platform\header\config_extra.h
 
 1795154802 d:\cs32s123_rgb_sdk\platform\header\io_def.h
 	"global.h"
@@ -3002,12 +3002,12 @@
 
 1795154802 d:\cs32s123_rgb_sdk\platform\gui\components\compo_gif.h
 
-1797226854 d:\cs32s123_rgb_sdk\platform\gui\tft\tft.h
+1797418579 d:\cs32s123_rgb_sdk\platform\gui\tft\tft.h
 	"tft_drv.h"
 
 1795154802 d:\cs32s123_rgb_sdk\platform\gui\tft\tft_drv.h
 
-1795594432 d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp.h
+1798010551 d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp.h
 	"axs5106/axs5106.h"
 	"axs152x/axs152x.h"
 
@@ -3875,7 +3875,7 @@
 1795154802 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_spp.c
 	"include.h"
 
-1795664393 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_sys.c
+1797240670 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_sys.c
 	"include.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_uart.c
@@ -3894,7 +3894,7 @@
 1795154802 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_take_photo.c
 	"include.h"
 
-1796290756 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_play.c
+1797240670 source:d:\cs32s123_rgb_sdk\platform\bsp\bsp_video\bsp_video_play.c
 	"include.h"
 	"api_gpdma.h"
 	"api_jpeg.h"
@@ -4036,8 +4036,10 @@
 
 1795154802 d:\cs32s123_rgb_sdk\platform\gui\ctp\axs5106\gd9853_g2538b_axs5106_v01_03_20231106_app.h
 
-1796185454 source:d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp.c
+1798010557 source:d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp.c
 	"include.h"
+	"ctp_gt911.c"
+	"ctp_cst816d.c"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp_chsc6x.c
 	"include.h"
@@ -4051,7 +4053,7 @@
 1796185454 source:d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp_jd9261t.c
 	"include.h"
 
-1796374749 source:d:\cs32s123_rgb_sdk\platform\gui\gui.c
+1797578957 source:d:\cs32s123_rgb_sdk\platform\gui\gui.c
 	"include.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\rotate_disp\rotate_disp.c
@@ -4066,7 +4068,7 @@
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\tft\oled_466_icna3310b.c
 	"include.h"
 
-1797226854 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft.c
+1797927336 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft.c
 	"include.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_240_st7789_i80.c
@@ -4084,10 +4086,10 @@
 1796300895 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_480_st7701s_prgb.c
 	"include.h"
 
-1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_800_st7265_prgb.c
+1797248235 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_800_st7265_prgb.c
 	"include.h"
 
-1795154802 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_drv.c
+1797925662 source:d:\cs32s123_rgb_sdk\platform\gui\tft\tft_drv.c
 	"include.h"
 	"tft.h"
 
@@ -8886,4 +8888,802 @@
 	"func_user_ac.h"
 
 1794470870 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480\output\bin\my_ui\0gpu\gpu.bin
+
+1795662288 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\xcfg.h
+	"Output/bin/xcfg.h"
+
+1798189951 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\output\bin\xcfg.h
+
+1798187611 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\config.h
+	"config_define.h"
+	"config_extra.h"
+
+1798011505 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func.h
+	"common/msgbox.h"
+	"common/listbox.h"
+	"common/rotary.h"
+	"common/func_switching.h"
+	"func_clock.h"
+	"func_bt.h"
+	"common/func_idle.h"
+	"common/func_lowpwr.h"
+	"common/func_manage.h"
+	"common/func_update.h"
+	"func_bt_dut.h"
+	"func_music.h"
+	"func_usbdev.h"
+	"func_recorder.h"
+	"func_fmrx.h"
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\msgbox.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\listbox.h
+	"include.h"
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\rotary.h
+	"include.h"
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_switching.h
+	"include.h"
+	"func_switching3d.h"
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_switching3d.h
+	"include.h"
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_bt.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_idle.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_lowpwr.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_manage.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_update.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_bt_dut.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_music.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_usbdev.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_recorder.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_fmrx.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\i18n\lang.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\plugin\plugin.h
+	"user_halt.h"
+	"multi_lang.h"
+	"bt_call.h"
+	"port_ctp.h"
+	"port_sd.h"
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\plugin\user_halt.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\plugin\multi_lang.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\plugin\bt_call.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\port\port_ctp.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\port\port_sd.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\res.h
+
+1798181741 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\ui.h
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\ui_external.h
+
+1796132050 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\ui_compat.h
+	"ui.h"
+
+1798088362 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_home.h
+	"include.h"
+
+1797406369 d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp_gt911.c
+	"include.h"
+
+1798010548 d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp_cst816d.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\config.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_bt_update.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_idle.c
+	"include.h"
+	"func.h"
+	"func_idle.h"
+	"bsp_led.h"
+
+1796185454 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_lowpwr.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_manage.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_ota_ui.c
+	"include.h"
+	"func.h"
+	"func_idle.h"
+	"bsp_led.h"
+
+1795656054 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_switching.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_switching3d.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\func_update.c
+	"include.h"
+	"func.h"
+	"func_update.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\listbox.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\msgbox.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\rotary.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\common\sfunc_bt_ota.c
+	"include.h"
+	"func.h"
+	"func_bt.h"
+
+1798088367 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func.c
+	"include.h"
+	"func_menu.h"
+	"func_tbl.h"
+	"user_ui/func_user_time.h"
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu.h
+
+1798011505 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_tbl.h
+
+1798188016 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_time.h
+	"include.h"
+
+1798088367 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_activity.c
+	"include.h"
+	"func.h"
+	"user_ui/func_user_scene.h"
+	"user_ui/func_user_chrome.h"
+
+1795762190 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_scene.h
+	"include.h"
+
+1798088349 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_chrome.h
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_address_book.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_alarm_clock.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_alarm_clock_sub_edit.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_alarm_clock_sub_repeat.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_alarm_clock_sub_set.c
+	"include.h"
+	"func.h"
+
+1798088367 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_altitude.c
+	"include.h"
+	"func.h"
+	"user_ui/func_user_fresh.h"
+	"user_ui/func_user_chrome.h"
+
+1798012634 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_fresh.h
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_bird.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_blood_oxygen.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_blood_pressure.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_bloodsugar.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_breathe.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_bt.c
+	"include.h"
+	"func.h"
+	"func_bt.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_bt_call.c
+	"include.h"
+	"func.h"
+	"func_bt.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_bt_dut.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_bt_ring.c
+	"include.h"
+	"func.h"
+	"func_bt.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_calculator.c
+	"include.h"
+	"func.h"
+	"func_calculator_alg.h"
+
+1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_calculator_alg.h
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_calculator_alg.c
+	"include.h"
+	"func_calculator_alg.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_calendar.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_call.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_call_mgr.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_call_sub_dial.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_call_sub_record.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_camera.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_charge.c
+	"include.h"
+	"func.h"
+
+1798187632 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock.c
+	"include.h"
+	"func.h"
+	"func_clock.h"
+	"user_ui/func_user_home.h"
+	"user_ui/func_user_chrome.h"
+	"user_ui/Tuya_System_layout/tuya_home_layout.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_butterfly.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_compass.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_cube.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_fish.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_hourglass.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_preview.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_sub_card.c
+	"include.h"
+	"func.h"
+	"func_clock.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_sub_dropdown.c
+	"include.h"
+	"func.h"
+	"func_clock.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_sub_pullup.c
+	"include.h"
+	"func.h"
+	"func_clock.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_sub_rotary.c
+	"include.h"
+	"func.h"
+	"func_clock.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_sub_side.c
+	"include.h"
+	"func.h"
+	"func_clock.h"
+
+1795658205 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_sub_sidebar.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_time_map.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock_windmill.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_compass.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_compo_select.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_compo_select_sub.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_debug_info.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_disturd_config.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_emit_list.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_findphone.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_flashlight.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_fmrx.c
+	"include.h"
+	"func.h"
+	"func_fmrx.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_game.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_game_tetris.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_game_tetris_over.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_game_tetris_start.c
+	"include.h"
+	"func.h"
+
+1797227171 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_gif.c
+	"include.h"
+	"func.h"
+
+1798088368 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_heartrate.c
+	"include.h"
+	"func.h"
+	"user_ui/func_user_device.h"
+	"user_ui/func_user_chrome.h"
+
+1795762568 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_device.h
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_light.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_map.c
+	"include.h"
+	"func.h"
+	"awk_pr.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu_sub_cum_sudoku.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu_sub_disk.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu_sub_football.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu_sub_grid.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu_sub_hexagon.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu_sub_honeycomb.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu_sub_kaleidoscope.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu_sub_list.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu_sub_ring.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu_sub_skyrer.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu_sub_sudoku.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu_sub_waterfall.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menustyle.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_message.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_modem_call.c
+	"include.h"
+	"func.h"
+	"func_bt.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_modem_ring.c
+	"include.h"
+	"func.h"
+	"func_bt.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_music.c
+	"include.h"
+	"func.h"
+	"func_music.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_music_source.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_passwod_sub_disp.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_password_sub_select.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_photo_view.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_recorder.c
+	"include.h"
+	"func.h"
+	"func_recorder.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_scan.c
+	"func.h"
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting_sub_about.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting_sub_about_4g.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting_sub_disturd.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting_sub_dousing.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting_sub_language.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting_sub_menu_navigation.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting_sub_off.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting_sub_password.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting_sub_restart.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting_sub_rstfy.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting_sub_sav.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting_sub_time.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_setting_sub_wrist.c
+	"include.h"
+	"func.h"
+
+1798088368 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_sleep.c
+	"include.h"
+	"func.h"
+	"user_ui/func_user_ac.h"
+	"user_ui/func_user_chrome.h"
+
+1795762937 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_ac.h
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_smartstack.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_sport.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_sport_config.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_sport_sub_run.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_sport_switching.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_stopwatch.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_stopwatch_sub_record.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_style.c
+	"include.h"
+	"func.h"
+	"func_menu.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_take_photo.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_time_sub_custom.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_timer.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_usbdev.c
+	"include.h"
+	"func.h"
+	"func_usbdev.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_video_play.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_video_recode.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_video_showlist.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_voice.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_volume.c
+	"include.h"
+	"func.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_weather.c
+	"include.h"
+	"func.h"
+
+1798088375 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_ac.c
+	"include.h"
+	"func_user_home.h"
+	"func_user_chrome.h"
+	"func_user_ac.h"
+
+1798182182 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_chrome.c
+	"include.h"
+	"func.h"
+	"func_user_chrome.h"
+	"func_user_time.h"
+	"func_user_dropdown.h"
+
+1798076800 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_dropdown.h
+	"include.h"
+
+1798088375 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_device.c
+	"include.h"
+	"func_user_home.h"
+	"func_user_chrome.h"
+	"func_user_device.h"
+
+1798096940 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_dropdown.c
+	"include.h"
+	"func.h"
+	"func_user_dropdown.h"
+
+1798088375 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_fresh.c
+	"include.h"
+	"func_user_home.h"
+	"func_user_chrome.h"
+	"func_user_fresh.h"
+
+1798187631 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_home.c
+	"include.h"
+	"func.h"
+	"func_user_home.h"
+	"func_user_chrome.h"
+	"func_user_time.h"
+	"Tuya_System_layout/tuya_home_layout.h"
+
+1798088375 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_scene.c
+	"include.h"
+	"func_user_home.h"
+	"func_user_chrome.h"
+	"func_user_scene.h"
+
+1798188017 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_time.c
+	"include.h"
+	"func_user_time.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\i18n\lang.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\i18n\lang_en.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\i18n\lang_zh.c
+	"include.h"
+
+1797226854 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\main.c
+	"include.h"
+	"hooch_uart1_driver.h"
+	"hooch_uart2_driver.h"
+
+1794470870 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\output\bin\app.xm
+	"config.h"
+
+1794470870 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\output\bin\download.xm
+
+1794470870 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\output\bin\my_ui\0gpu\gpu.bin
+
+1794470870 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\output\bin\res.xm
+
+1794472459 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\output\bin\xcfg.xm
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\plugin\bt_call.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\plugin\eq_table.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\plugin\multi_lang.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\plugin\plugin.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\port\port_key.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\port\port_mute.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\port\port_sd.c
+	"include.h"
+
+1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\port\port_update.c
+	"include.h"
+
+1797227171 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\ram.ld
+	"config.h"
+
+1798187599 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout.h
+	"include.h"
+	"tuya_layout_manage.h"
+
+1798187718 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_layout_manage.h
+	"include.h"
+
+1798188340 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout.c
+	"include.h"
+	"func.h"
+	"func_user_chrome.h"
+	"func_user_time.h"
+	"tuya_home_layout.h"
 
