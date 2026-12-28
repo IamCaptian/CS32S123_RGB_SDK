@@ -70,7 +70,7 @@ enum {
     FUNC_FINDPHONE,                     //寻找手机
     FUNC_CALENDAER,                     //日历
     FUNC_VOLUME,                        //音量
-    FUNC_ACTIVITY,                      //活动记录
+    FUNC_ACTIVITY,                      //活动记录(现用于用户地暖页)
     FUNC_FLASHLIGHT,                    //手电筒
     FUNC_SETTING,				        //设置
     FUNC_SET_SUB_DOUSING,               //设置--熄屏

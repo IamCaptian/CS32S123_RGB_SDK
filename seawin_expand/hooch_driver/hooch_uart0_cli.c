@@ -2,6 +2,7 @@
 #include "hooch_uart0_cli.h"
 #if TUYA_HOME_LAYOUT_EN
 #include "tuya_home_layout.h"
+#include "tuya_device_layout.h"
 #endif
 #include <string.h>
 
@@ -59,13 +60,15 @@ static void cli_cmd_help(int argc, char **argv);
 static void cli_cmd_log(int argc, char **argv);
 #if TUYA_HOME_LAYOUT_EN
 static void cli_cmd_layout(int argc, char **argv);
+static void cli_cmd_devlayout(int argc, char **argv);
 #endif
 
 static const uart0_cli_cmd_t s_cli_cmds[] = {
     {"help", "show command list", cli_cmd_help},
     {"log",  "log {on|off|status}", cli_cmd_log},
 #if TUYA_HOME_LAYOUT_EN
-    {"layout", "switch layout: layout {0..7|name}", cli_cmd_layout},
+    {"layout", "switch home layout: layout {0..7|name}", cli_cmd_layout},
+    {"devlayout", "switch device layout: devlayout {0..7|name}", cli_cmd_devlayout},
 #endif
 };
 
@@ -178,7 +181,7 @@ static void cli_cmd_layout(int argc, char **argv)
     u32 i;
 
     if (argc < 2) {
-        cur = tuya_layout_get_active();
+        cur = tuya_home_layout_current();
         cli_write("current: ");
         cli_writeln((cur != NULL) ? cur->name : "?");
         for (i = 0; i < TUYA_LAYOUT_CNT; i++) {
@@ -200,6 +203,39 @@ static void cli_cmd_layout(int argc, char **argv)
 
     tuya_home_layout_request(L->id);
     cli_write("layout request: ");
+    cli_writeln(L->name);
+}
+
+static void cli_cmd_devlayout(int argc, char **argv)
+{
+    const tuya_layout_t *L;
+    const tuya_layout_t *cur;
+    char line[48];
+    u32 i;
+
+    if (argc < 2) {
+        cur = tuya_device_layout_effective();
+        cli_write("device layout: ");
+        cli_writeln((cur != NULL) ? cur->name : "?");
+        for (i = 0; i < TUYA_LAYOUT_CNT; i++) {
+            L = tuya_layout_get((tuya_layout_id_e)i);
+            if (L != NULL) {
+                snprintf(line, sizeof(line), "  %u: %s\r\n", (unsigned)i, L->name);
+                cli_write(line);
+            }
+        }
+        cli_writeln("Usage: devlayout <0..7|name>");
+        return;
+    }
+
+    L = cli_find_layout(argv[1]);
+    if (L == NULL) {
+        cli_writeln("unknown layout, type 'devlayout' to list");
+        return;
+    }
+
+    tuya_device_layout_request(L->id);
+    cli_write("device layout request: ");
     cli_writeln(L->name);
 }
 #endif

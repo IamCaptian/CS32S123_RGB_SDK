@@ -70,11 +70,19 @@ typedef struct {
 } tuya_home_header_t;
 static tuya_home_header_t home_header;
 static user_time_view_t home_time;          //主页大时间句柄(预览窗体未注册时也需控制显隐)
+static tuya_layout_id_e home_layout_id = TUYA_LAYOUT_NOBAR_2KEY;   //TODO: 后续改为从 NVS 读取
 
-//按当前全局档位刷新主页键控件池
+//主页当前选择的布局档位
+static const tuya_layout_t *home_layout_get(void)
+{
+    return tuya_layout_get(home_layout_id);
+}
+
+//按主页当前档位刷新主页键控件池
 static void tuya_home_view_refresh(void)
 {
-    const tuya_layout_t *L = tuya_layout_get_active();
+    const tuya_layout_t *L = home_layout_get();
+    tuya_layout_view_use(L->id);
     tuya_layout_view_refresh(home_content_tbl[L->id], home_content_cnt_tbl[L->id]);
 }
 
@@ -83,25 +91,14 @@ static void tuya_home_view_refresh(void)
 //- 顶部大时间+天气：仅 2 键档位显示，4/6/8 键隐藏（顶部小时间始终显示）
 static void tuya_home_header_refresh(void)
 {
-    const tuya_layout_t *L = tuya_layout_get_active();
+    const tuya_layout_t *L = home_layout_get();
     bool show = (L->key_cnt == 2);
-
+     //是否隐藏导航条
     //底部导航栏显隐跟档位 BAR/NOBAR 走
     func_user_page_navbar_set_visible(L->has_navbar);
 
     //直接操作当前窗体的大时间控件句柄（预览窗体未注册时同样生效）
-    home_time.hidden = !show;
-    if (home_time.hour) {
-        widget_set_visible(home_time.hour, show);
-    }
-    if (home_time.min) {
-        widget_set_visible(home_time.min, show);
-    }
-    if (home_time.colon) {
-        widget_set_visible(home_time.colon, show);
-    }
-    //同步已注册时间控件状态，避免每秒冒号刷新重新显示已隐藏的大时间
-    func_user_time_set_visible(USER_TIME_HOME, show);
+    func_user_time_view_set_visible(&home_time, show);
 
     if (home_header.weather) {
         widget_set_visible(home_header.weather, show);
@@ -114,14 +111,12 @@ static void tuya_home_header_refresh(void)
 //创建涂鸦版本主页窗体
 compo_form_t *tuya_home_form_create(void)
 {
-    tuya_layout_init();
-
     //复用公共页面框架：背景 + 底部导航栏 + 顶部小时间
     compo_form_t *frm = func_user_page_form_create(USER_PAGE_HOME);
 
     //顶部大时间（仅 2 键档位显示）
-    func_user_time_view_create(&home_time, USER_TIME_HOME, frm->page_body,
-                               TUYA_HOME_TIME_FONT, TUYA_HOME_TIME_Y);
+    func_user_time_view_create(&home_time, frm->page_body,
+                               TUYA_HOME_TIME_FONT, TUYA_HOME_TIME_Y, true);
 
     //天气图标 + 温度（仅 2 键档位显示）
     widget_icon_t *weather = widget_icon_create(frm->page_body, UI_BUF_WEATHER_ICON_WEATHER_SUNNY_BIN);
@@ -146,15 +141,36 @@ compo_form_t *tuya_home_form_create(void)
     return frm;
 }
 
-//热切换主页布局档位
+//主页当前选择的布局档位
+const tuya_layout_t *tuya_home_layout_current(void)
+{
+    return home_layout_get();
+}
+
+//主页当前档位是否显示底部导航栏(空调/新风/地暖等页面跟随此判定)
+bool tuya_home_layout_navbar_enabled(void)
+{
+    return home_layout_get()->has_navbar;
+}
+
+//热切换主页布局档位(仅主页生效)
 bool tuya_home_layout_switch(tuya_layout_id_e id)
 {
-    if (!tuya_layout_switch(id)) {
+    if (id >= TUYA_LAYOUT_CNT) {
         return false;
     }
+    home_layout_id = id;
     tuya_home_view_refresh();
     tuya_home_header_refresh();
     return true;
+}
+
+//更新主页布局档位(不在主页时仅记录，进入主页时生效)
+void tuya_home_layout_set(tuya_layout_id_e id)
+{
+    if (id < TUYA_LAYOUT_CNT) {
+        home_layout_id = id;
+    }
 }
 
 //从任意任务请求切换布局：投递事件，由 UI 线程执行实际切换
@@ -169,6 +185,13 @@ void tuya_home_layout_request(tuya_layout_id_e id)
 //主页按键/触摸消息处理
 bool tuya_home_message(size_msg_t msg)
 {
+    if (msg == MSG_SYS_1S) {
+        //主页大时间由本页自行刷新（隐藏时内部跳过）
+        func_user_time_view_refresh(&home_time, compo_cb.tm.hour, compo_cb.tm.min,
+                                    (compo_cb.tm.sec & 1) == 0);
+        return false;
+    }
+
     s16 idx = tuya_layout_message(msg);
     if (idx >= 0) {
         //TODO: 接入涂鸦按键功能派发，当前仅打印占位

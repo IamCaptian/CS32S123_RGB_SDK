@@ -7,187 +7,17 @@
 #define TUYA_LAYOUT_TRACE(...)
 #endif
 
-//---------------- 涂鸦 480x480 键位几何参数 ----------------
-//所有键底图宽 210，2 列排布：左列中心 135，右列中心 345
-#define TUYA_KEY_W                      210
-#define TUYA_KEY_COL_LEFT               135
-#define TUYA_KEY_COL_RIGHT              345
-
-//2键/4键底图高度 166，6键 107，8键 77（与 TUYA_BAR_*_BTN_BG_* 资源尺寸一致）
-#define TUYA_KEY_H_4ROW                 166
-#define TUYA_KEY_H_6KEY                 107
-#define TUYA_KEY_H_8KEY                 77
-
-//---------------- 2键布局：1行 x 2列 ----------------
-//2键专用列中心：左右两列各向外微移 TUYA_KEY2_X_GAP/2，使两列间留出间隙
-#define TUYA_KEY2_X_GAP                 10
-#define TUYA_KEY2_COL_LEFT              (TUYA_KEY_COL_LEFT - TUYA_KEY2_X_GAP / 2)
-#define TUYA_KEY2_COL_RIGHT             (TUYA_KEY_COL_RIGHT + TUYA_KEY2_X_GAP / 2)
-
-//2键整体上下偏移微调：正值下移，负值上移
-#define TUYA_KEY2_Y_OFFSET              0
-#define TUYA_KEY2_ROW_Y                 (329 + TUYA_KEY2_Y_OFFSET)
-
-static const tuya_key_slot_t layout_2key_keys[] = {
-    { TUYA_KEY2_COL_LEFT,  TUYA_KEY2_ROW_Y, TUYA_KEY_W, TUYA_KEY_H_4ROW,
-      { UI_BUF_TUYA_BAR_FOUR_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_FOUR_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY2_COL_RIGHT, TUYA_KEY2_ROW_Y, TUYA_KEY_W, TUYA_KEY_H_4ROW,
-      { UI_BUF_TUYA_BAR_FOUR_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_FOUR_BTN_BG_PRESS_BIN }, 0xFF },
+//布局清单：所有档位的唯一入口(各档位布局实体定义在同目录 tuya_home_layout_<档位>.c)
+static const tuya_layout_t * const layout_tbl[TUYA_LAYOUT_CNT] = {
+    &tuya_home_layout_bar_2key,
+    &tuya_home_layout_bar_4key,
+    &tuya_home_layout_bar_6key,
+    &tuya_home_layout_bar_8key,
+    &tuya_home_layout_nobar_2key,
+    &tuya_home_layout_nobar_4key,
+    &tuya_home_layout_nobar_6key,
+    &tuya_home_layout_nobar_8key,
 };
-
-//---------------- 4键布局：2行 x 2列 ----------------
-//4键专用列中心：左右两列各向外微移 TUYA_KEY4_X_GAP/2，使两列间留出间隙
-#define TUYA_KEY4_X_GAP                 10
-#define TUYA_KEY4_COL_LEFT              (TUYA_KEY_COL_LEFT - TUYA_KEY4_X_GAP / 2)
-#define TUYA_KEY4_COL_RIGHT             (TUYA_KEY_COL_RIGHT + TUYA_KEY4_X_GAP / 2)
-
-//4键专用行中心：上下两行各向外微移 TUYA_KEY4_Y_GAP/2，使两行间留出间隙
-#define TUYA_KEY4_Y_GAP                 10
-//4键整体上下偏移微调：正值下移，负值上移
-#define TUYA_KEY4_Y_OFFSET              -10
-#define TUYA_KEY4_ROW_TOP               (163 - TUYA_KEY4_Y_GAP / 2 + TUYA_KEY4_Y_OFFSET)
-#define TUYA_KEY4_ROW_BOT               (329 + TUYA_KEY4_Y_GAP / 2 + TUYA_KEY4_Y_OFFSET)
-static const tuya_key_slot_t layout_4key_keys[] = {
-    { TUYA_KEY4_COL_LEFT,  TUYA_KEY4_ROW_TOP, TUYA_KEY_W, TUYA_KEY_H_4ROW,
-      { UI_BUF_TUYA_BAR_FOUR_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_FOUR_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY4_COL_RIGHT, TUYA_KEY4_ROW_TOP, TUYA_KEY_W, TUYA_KEY_H_4ROW,
-      { UI_BUF_TUYA_BAR_FOUR_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_FOUR_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY4_COL_LEFT,  TUYA_KEY4_ROW_BOT, TUYA_KEY_W, TUYA_KEY_H_4ROW,
-      { UI_BUF_TUYA_BAR_FOUR_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_FOUR_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY4_COL_RIGHT, TUYA_KEY4_ROW_BOT, TUYA_KEY_W, TUYA_KEY_H_4ROW,
-      { UI_BUF_TUYA_BAR_FOUR_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_FOUR_BTN_BG_PRESS_BIN }, 0xFF },
-};
-
-//---------------- 6键布局：3行 x 2列 ----------------
-//6键专用列中心：左右两列各向外微移 TUYA_KEY6_X_GAP/2，使两列间留出间隙
-#define TUYA_KEY6_X_GAP                 10
-#define TUYA_KEY6_COL_LEFT              (TUYA_KEY_COL_LEFT - TUYA_KEY6_X_GAP / 2)
-#define TUYA_KEY6_COL_RIGHT             (TUYA_KEY_COL_RIGHT + TUYA_KEY6_X_GAP / 2)
-
-//6键专用行中心：上下两行各向外微移 TUYA_KEY6_Y_GAP/2，使行间留出间隙
-#define TUYA_KEY6_Y_GAP                 10
-//6键整体上下偏移微调：正值下移，负值上移
-#define TUYA_KEY6_Y_OFFSET              -30
-#define TUYA_KEY6_ROW_TOP               (144 - TUYA_KEY6_Y_GAP / 2 + TUYA_KEY6_Y_OFFSET)
-#define TUYA_KEY6_ROW_MID               (251 + TUYA_KEY6_Y_OFFSET)
-#define TUYA_KEY6_ROW_BOT               (358 + TUYA_KEY6_Y_GAP / 2 + TUYA_KEY6_Y_OFFSET)
-
-static const tuya_key_slot_t layout_6key_keys[] = {
-    { TUYA_KEY6_COL_LEFT,  TUYA_KEY6_ROW_TOP, TUYA_KEY_W, TUYA_KEY_H_6KEY,
-      { UI_BUF_TUYA_BAR_SIX_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_SIX_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY6_COL_RIGHT, TUYA_KEY6_ROW_TOP, TUYA_KEY_W, TUYA_KEY_H_6KEY,
-      { UI_BUF_TUYA_BAR_SIX_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_SIX_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY6_COL_LEFT,  TUYA_KEY6_ROW_MID, TUYA_KEY_W, TUYA_KEY_H_6KEY,
-      { UI_BUF_TUYA_BAR_SIX_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_SIX_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY6_COL_RIGHT, TUYA_KEY6_ROW_MID, TUYA_KEY_W, TUYA_KEY_H_6KEY,
-      { UI_BUF_TUYA_BAR_SIX_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_SIX_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY6_COL_LEFT,  TUYA_KEY6_ROW_BOT, TUYA_KEY_W, TUYA_KEY_H_6KEY,
-      { UI_BUF_TUYA_BAR_SIX_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_SIX_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY6_COL_RIGHT, TUYA_KEY6_ROW_BOT, TUYA_KEY_W, TUYA_KEY_H_6KEY,
-      { UI_BUF_TUYA_BAR_SIX_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_SIX_BTN_BG_PRESS_BIN }, 0xFF },
-};
-
-//---------------- 8键布局：4行 x 2列 ----------------
-static const tuya_key_slot_t layout_8key_keys[] = {
-    { TUYA_KEY_COL_LEFT,  142, TUYA_KEY_W, TUYA_KEY_H_8KEY,
-      { UI_BUF_TUYA_BAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 142, TUYA_KEY_W, TUYA_KEY_H_8KEY,
-      { UI_BUF_TUYA_BAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_LEFT,  219, TUYA_KEY_W, TUYA_KEY_H_8KEY,
-      { UI_BUF_TUYA_BAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 219, TUYA_KEY_W, TUYA_KEY_H_8KEY,
-      { UI_BUF_TUYA_BAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_LEFT,  296, TUYA_KEY_W, TUYA_KEY_H_8KEY,
-      { UI_BUF_TUYA_BAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 296, TUYA_KEY_W, TUYA_KEY_H_8KEY,
-      { UI_BUF_TUYA_BAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_LEFT,  373, TUYA_KEY_W, TUYA_KEY_H_8KEY,
-      { UI_BUF_TUYA_BAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 373, TUYA_KEY_W, TUYA_KEY_H_8KEY,
-      { UI_BUF_TUYA_BAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_BAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-};
-
-//---------------- NOBAR 版(无底部导航栏)：键区占满全屏，顶部小时间保留 ----------------
-//NOBAR 4/6键底图 210x127，8键 210x92（与 TUYA_NOBAR_*_BTN_BG_* 资源尺寸一致）
-//NOBAR 2键与4键共用 NOBAR/FOUR 底图
-#define TUYA_KEY_H_NOBAR_4_6KEY         127
-#define TUYA_KEY_H_NOBAR_8KEY           92
-
-//NOBAR 2键：1行 x 2列
-static const tuya_key_slot_t layout_nobar_2key_keys[] = {
-    { TUYA_KEY_COL_LEFT,  330, TUYA_KEY_W, TUYA_KEY_H_NOBAR_4_6KEY,
-      { UI_BUF_TUYA_NOBAR_FOUR_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_FOUR_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 330, TUYA_KEY_W, TUYA_KEY_H_NOBAR_4_6KEY,
-      { UI_BUF_TUYA_NOBAR_FOUR_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_FOUR_BTN_BG_PRESS_BIN }, 0xFF },
-};
-
-//NOBAR 4键：2行 x 2列
-static const tuya_key_slot_t layout_nobar_4key_keys[] = {
-    { TUYA_KEY_COL_LEFT,  170, TUYA_KEY_W, TUYA_KEY_H_NOBAR_4_6KEY,
-      { UI_BUF_TUYA_NOBAR_FOUR_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_FOUR_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 170, TUYA_KEY_W, TUYA_KEY_H_NOBAR_4_6KEY,
-      { UI_BUF_TUYA_NOBAR_FOUR_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_FOUR_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_LEFT,  309, TUYA_KEY_W, TUYA_KEY_H_NOBAR_4_6KEY,
-      { UI_BUF_TUYA_NOBAR_FOUR_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_FOUR_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 309, TUYA_KEY_W, TUYA_KEY_H_NOBAR_4_6KEY,
-      { UI_BUF_TUYA_NOBAR_FOUR_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_FOUR_BTN_BG_PRESS_BIN }, 0xFF },
-};
-
-//NOBAR 6键：3行 x 2列
-static const tuya_key_slot_t layout_nobar_6key_keys[] = {
-    { TUYA_KEY_COL_LEFT,  111, TUYA_KEY_W, TUYA_KEY_H_NOBAR_4_6KEY,
-      { UI_BUF_TUYA_NOBAR_SIX_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_SIX_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 111, TUYA_KEY_W, TUYA_KEY_H_NOBAR_4_6KEY,
-      { UI_BUF_TUYA_NOBAR_SIX_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_SIX_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_LEFT,  248, TUYA_KEY_W, TUYA_KEY_H_NOBAR_4_6KEY,
-      { UI_BUF_TUYA_NOBAR_SIX_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_SIX_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 248, TUYA_KEY_W, TUYA_KEY_H_NOBAR_4_6KEY,
-      { UI_BUF_TUYA_NOBAR_SIX_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_SIX_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_LEFT,  385, TUYA_KEY_W, TUYA_KEY_H_NOBAR_4_6KEY,
-      { UI_BUF_TUYA_NOBAR_SIX_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_SIX_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 385, TUYA_KEY_W, TUYA_KEY_H_NOBAR_4_6KEY,
-      { UI_BUF_TUYA_NOBAR_SIX_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_SIX_BTN_BG_PRESS_BIN }, 0xFF },
-};
-
-//NOBAR 8键：4行 x 2列
-static const tuya_key_slot_t layout_nobar_8key_keys[] = {
-    { TUYA_KEY_COL_LEFT,  90,  TUYA_KEY_W, TUYA_KEY_H_NOBAR_8KEY,
-      { UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 90,  TUYA_KEY_W, TUYA_KEY_H_NOBAR_8KEY,
-      { UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_LEFT,  190, TUYA_KEY_W, TUYA_KEY_H_NOBAR_8KEY,
-      { UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 190, TUYA_KEY_W, TUYA_KEY_H_NOBAR_8KEY,
-      { UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_LEFT,  290, TUYA_KEY_W, TUYA_KEY_H_NOBAR_8KEY,
-      { UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 290, TUYA_KEY_W, TUYA_KEY_H_NOBAR_8KEY,
-      { UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_LEFT,  390, TUYA_KEY_W, TUYA_KEY_H_NOBAR_8KEY,
-      { UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-    { TUYA_KEY_COL_RIGHT, 390, TUYA_KEY_W, TUYA_KEY_H_NOBAR_8KEY,
-      { UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_RELEASE_BIN, UI_BUF_TUYA_NOBAR_EIGHT_BTN_BG_PRESS_BIN }, 0xFF },
-};
-
-//布局清单：所有档位的唯一入口
-static const tuya_layout_t layout_tbl[TUYA_LAYOUT_CNT] = {
-    { TUYA_LAYOUT_BAR_2KEY,   "BAR_2KEY",   2, true,  layout_2key_keys,       false },
-    { TUYA_LAYOUT_BAR_4KEY,   "BAR_4KEY",   4, true,  layout_4key_keys,       false },
-    { TUYA_LAYOUT_BAR_6KEY,   "BAR_6KEY",   6, true,  layout_6key_keys,       true  },
-    { TUYA_LAYOUT_BAR_8KEY,   "BAR_8KEY",   8, true,  layout_8key_keys,       false },
-    { TUYA_LAYOUT_NOBAR_2KEY, "NOBAR_2KEY", 2, false, layout_nobar_2key_keys, false },
-    { TUYA_LAYOUT_NOBAR_4KEY, "NOBAR_4KEY", 4, false, layout_nobar_4key_keys, false },
-    { TUYA_LAYOUT_NOBAR_6KEY, "NOBAR_6KEY", 6, false, layout_nobar_6key_keys, true  },
-    { TUYA_LAYOUT_NOBAR_8KEY, "NOBAR_8KEY", 8, false, layout_nobar_8key_keys, false },
-};
-
-//键控件句柄池(创建一次，热切换只刷新不重建)
-typedef struct {
-    widget_icon_t *bg;
-    widget_icon_t *icon;
-    widget_text_t *label;               //图标下方汉字
-    widget_text_t *status;              //最下方状态指示文本
-} tuya_key_widget_t;
 
 //按键图标与文字布局参数
 #define TUYA_KEY_DEFAULT_TEXT           "开关"
@@ -210,23 +40,17 @@ typedef struct {
 #define TUYA_KEY_HORIZ_GAP              8       //横向排版图标与右侧文字间距
 
 static tuya_key_widget_t s_key_widgets[TUYA_LAYOUT_KEY_MAX];
-static tuya_layout_id_e s_layout_id = TUYA_LAYOUT_BAR_4KEY;
-static bool s_inited = false;
+static tuya_layout_id_e s_view_id = TUYA_LAYOUT_BAR_4KEY;     //当前页面实际渲染使用的档位，由页面在刷新前绑定
 static s16 s_pressed_key = -1;
 
-void tuya_layout_init(void)
+void tuya_layout_view_use(tuya_layout_id_e id)
 {
-    if (s_inited) {
+    if (id >= TUYA_LAYOUT_CNT) {
         return;
     }
-    s_inited = true;
-    s_layout_id = TUYA_LAYOUT_NOBAR_2KEY;     //TODO: 后续改为从 NVS 读取上次保存的布局档位
-    TUYA_LAYOUT_TRACE("tuya layout init: %s\n", layout_tbl[s_layout_id].name);
-}
-
-const tuya_layout_t *tuya_layout_get_active(void)
-{
-    return &layout_tbl[s_layout_id];
+    s_view_id = id;
+    s_pressed_key = -1;
+    TUYA_LAYOUT_TRACE("tuya layout view use: %s\n", layout_tbl[s_view_id]->name);
 }
 
 const tuya_layout_t *tuya_layout_get(tuya_layout_id_e id)
@@ -234,19 +58,7 @@ const tuya_layout_t *tuya_layout_get(tuya_layout_id_e id)
     if (id >= TUYA_LAYOUT_CNT) {
         return NULL;
     }
-    return &layout_tbl[id];
-}
-
-bool tuya_layout_switch(tuya_layout_id_e id)
-{
-    if (id >= TUYA_LAYOUT_CNT) {
-        return false;
-    }
-    s_layout_id = id;
-    s_pressed_key = -1;
-    //TODO: 布局档位持久化到 NVS
-    TUYA_LAYOUT_TRACE("tuya layout switch: %s\n", layout_tbl[s_layout_id].name);
-    return true;
+    return layout_tbl[id];
 }
 
 //创建汉字文本控件(图标下方两行文字共用，字体/颜色由调用方传入)
@@ -264,7 +76,6 @@ static widget_text_t *tuya_key_text_create(widget_page_t *parent, u32 font_res, 
 
 void tuya_layout_view_create(widget_page_t *parent)
 {
-    s_inited = true;
     s_pressed_key = -1;
     for (u8 i = 0; i < TUYA_LAYOUT_KEY_MAX; i++) {
         //底图、图标先以空资源创建，实际资源由 refresh 按档位加载
@@ -281,6 +92,25 @@ void tuya_layout_view_create(widget_page_t *parent)
 void tuya_layout_view_destroy(void)
 {
     memset(s_key_widgets, 0, sizeof(s_key_widgets));
+    s_pressed_key = -1;
+}
+
+void tuya_layout_view_state_save(tuya_layout_view_state_t *state)
+{
+    if (state == NULL) {
+        return;
+    }
+    memcpy(state->key, s_key_widgets, sizeof(s_key_widgets));
+    state->view_id = s_view_id;
+}
+
+void tuya_layout_view_state_restore(const tuya_layout_view_state_t *state)
+{
+    if (state == NULL) {
+        return;
+    }
+    memcpy(s_key_widgets, state->key, sizeof(s_key_widgets));
+    s_view_id = state->view_id;
     s_pressed_key = -1;
 }
 
@@ -332,7 +162,7 @@ static s16 tuya_key_text_x_horiz(const tuya_key_slot_t *slot, s16 icon_size)
 static void tuya_key_apply_icon(u8 key_idx, u32 icon_res)
 {
     tuya_key_widget_t *w = &s_key_widgets[key_idx];
-    const tuya_layout_t *L = &layout_tbl[s_layout_id];
+    const tuya_layout_t *L = layout_tbl[s_view_id];
 
     if (w->icon == NULL || key_idx >= L->key_cnt) {
         return;
@@ -361,7 +191,7 @@ static void tuya_key_apply_icon(u8 key_idx, u32 icon_res)
 //应用单个按键的两行文字(内部使用)
 static void tuya_key_apply_textwidget(u8 key_idx, widget_text_t *txt, u8 line, const char *text)
 {
-    const tuya_layout_t *L = &layout_tbl[s_layout_id];
+    const tuya_layout_t *L = layout_tbl[s_view_id];
 
     if (txt == NULL || key_idx >= L->key_cnt) {
         return;
@@ -387,7 +217,7 @@ static void tuya_key_apply_textwidget(u8 key_idx, widget_text_t *txt, u8 line, c
 
 void tuya_layout_view_refresh(const tuya_key_content_t *content, u8 content_cnt)
 {
-    const tuya_layout_t *L = &layout_tbl[s_layout_id];
+    const tuya_layout_t *L = layout_tbl[s_view_id];
 
     for (u8 i = 0; i < TUYA_LAYOUT_KEY_MAX; i++) {
         tuya_key_widget_t *w = &s_key_widgets[i];
@@ -422,7 +252,7 @@ void tuya_layout_view_refresh(const tuya_key_content_t *content, u8 content_cnt)
 
 void tuya_layout_key_set_icon(u8 key_idx, u32 icon_res)
 {
-    const tuya_layout_t *L = &layout_tbl[s_layout_id];
+    const tuya_layout_t *L = layout_tbl[s_view_id];
 
     if (key_idx >= L->key_cnt) {
         return;
@@ -432,7 +262,7 @@ void tuya_layout_key_set_icon(u8 key_idx, u32 icon_res)
 
 void tuya_layout_key_set_text(u8 key_idx, const char *text)
 {
-    const tuya_layout_t *L = &layout_tbl[s_layout_id];
+    const tuya_layout_t *L = layout_tbl[s_view_id];
 
     if (key_idx >= L->key_cnt) {
         return;
@@ -442,7 +272,7 @@ void tuya_layout_key_set_text(u8 key_idx, const char *text)
 
 void tuya_layout_key_set_status(u8 key_idx, const char *text)
 {
-    const tuya_layout_t *L = &layout_tbl[s_layout_id];
+    const tuya_layout_t *L = layout_tbl[s_view_id];
 
     if (key_idx >= L->key_cnt) {
         return;
@@ -452,7 +282,7 @@ void tuya_layout_key_set_status(u8 key_idx, const char *text)
 
 void tuya_layout_key_set_status_color(u8 key_idx, u16 color)
 {
-    const tuya_layout_t *L = &layout_tbl[s_layout_id];
+    const tuya_layout_t *L = layout_tbl[s_view_id];
 
     if (key_idx >= L->key_cnt || s_key_widgets[key_idx].status == NULL) {
         return;
@@ -462,7 +292,7 @@ void tuya_layout_key_set_status_color(u8 key_idx, u16 color)
 
 void tuya_layout_key_set_state(u8 key_idx, tuya_key_state_e state)
 {
-    const tuya_layout_t *L = &layout_tbl[s_layout_id];
+    const tuya_layout_t *L = layout_tbl[s_view_id];
 
     if (key_idx >= L->key_cnt || state >= TUYA_KEY_STATE_CNT || s_key_widgets[key_idx].bg == NULL) {
         return;
@@ -475,7 +305,7 @@ void tuya_layout_key_set_state(u8 key_idx, tuya_key_state_e state)
 
 s16 tuya_layout_hit_key(s16 x, s16 y)
 {
-    const tuya_layout_t *L = &layout_tbl[s_layout_id];
+    const tuya_layout_t *L = layout_tbl[s_view_id];
 
     for (u8 i = 0; i < L->key_cnt; i++) {
         const tuya_key_slot_t *k = &L->keys[i];

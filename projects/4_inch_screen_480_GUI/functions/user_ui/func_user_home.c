@@ -15,6 +15,7 @@ static const u32 home_btn_icon[4] = {
     UI_BUF_HOME_ICON_HOME_ICON_VIDEO_BIN,
     UI_BUF_HOME_ICON_HOME_ICON_READ_BIN,
 };
+static user_time_view_t home_time;         //主页大时间句柄
 #endif
 
 //创建用户主页窗体
@@ -26,9 +27,8 @@ compo_form_t *func_user_home_form_create(void)
     compo_form_t *frm = func_user_page_form_create(USER_PAGE_HOME);
 
     //主页大时间
-    user_time_view_t time_home;
-    func_user_time_view_create(&time_home, USER_TIME_HOME, frm->page_body,
-                               UI_BUF_0FONT_FONT_NUM_72_BIN, 104);
+    func_user_time_view_create(&home_time, frm->page_body,
+                               UI_BUF_0FONT_FONT_NUM_72_BIN, 104, true);
 
     //大时间下方：天气图标 + 温度（小号字体，天气汉字暂不显示）
     widget_icon_t *weather_icon = widget_icon_create(frm->page_body, UI_BUF_WEATHER_ICON_WEATHER_SUNNY_BIN);
@@ -58,6 +58,19 @@ compo_form_t *func_user_home_form_create(void)
     return frm;
 #endif
 }
+
+#if !TUYA_HOME_LAYOUT_EN
+//主页消息处理：刷新本页大时间
+bool func_user_home_message(size_msg_t msg)
+{
+    if (msg == MSG_SYS_1S) {
+        func_user_time_view_refresh(&home_time, compo_cb.tm.hour, compo_cb.tm.min,
+                                    (compo_cb.tm.sec & 1) == 0);
+        return false;
+    }
+    return false;
+}
+#endif
 
 //创建带 50% 透明底图的页面图标
 void func_user_page_icon_create(compo_form_t *frm, u32 res, s16 x, s16 y)

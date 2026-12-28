@@ -2,6 +2,9 @@
 #include "func.h"
 #include "user_ui/func_user_device.h"
 #include "user_ui/func_user_chrome.h"
+#if TUYA_HOME_LAYOUT_EN
+#include "user_ui/Tuya_System_layout/tuya_device_layout.h"
+#endif
 
 //创建设备窗体（原心率页面已被用户设备页面替代）
 compo_form_t *func_heartrate_form_create(void)
@@ -18,6 +21,11 @@ static void func_heartrate_process(void)
 //设备功能消息处理
 static void func_heartrate_message(size_msg_t msg)
 {
+#if TUYA_HOME_LAYOUT_EN
+    if (tuya_device_message(msg)) {
+        return;
+    }
+#endif
     if (func_user_page_message(USER_PAGE_DEVICE, msg)) {
         return;
     }

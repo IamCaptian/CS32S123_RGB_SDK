@@ -152,6 +152,10 @@ static void func_clock_message(size_msg_t msg)
     if (tuya_home_message(msg)) {
         return;
     }
+#else
+    if (func_user_home_message(msg)) {
+        return;
+    }
 #endif
     if (func_user_page_message(USER_PAGE_HOME, msg)) {
         return;

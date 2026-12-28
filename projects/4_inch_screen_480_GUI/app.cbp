@@ -1045,10 +1045,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="functions/user_ui/func_user_time.h" />
-		<Unit filename="functions/user_ui/func_user_scene.c">
+		<Unit filename="functions/user_ui/func_user_floorheat.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="functions/user_ui/func_user_scene.h" />
+		<Unit filename="functions/user_ui/func_user_floorheat.h" />
 		<Unit filename="functions/user_ui/func_user_device.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -1073,11 +1073,39 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_home_layout.h" />
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_home_layout_bar_2key.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_home_layout_bar_4key.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_home_layout_bar_6key.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_home_layout_bar_8key.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_home_layout_nobar_2key.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_home_layout_nobar_4key.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_home_layout_nobar_6key.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_home_layout_nobar_8key.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_device_layout.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_device_layout.h" />
 		<Unit filename="functions/func.c">
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="functions/func.h" />
-		<Unit filename="functions/func_activity.c">
+		<Unit filename="functions/func_floorheat.c">
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="functions/func_address_book.c">

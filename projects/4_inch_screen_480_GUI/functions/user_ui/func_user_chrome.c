@@ -3,6 +3,10 @@
 #include "func_user_chrome.h"
 #include "func_user_time.h"
 #include "func_user_dropdown.h"
+#if TUYA_HOME_LAYOUT_EN
+#include "Tuya_System_layout/tuya_layout_manage.h"
+#include "Tuya_System_layout/tuya_home_layout.h"
+#endif
 
 //---------------- 公共页面布局参数 ----------------
 #define NAVBAR_BAR_W            432
@@ -24,29 +28,29 @@
 #define PAGE_DRAG_SWITCH        (GUI_SCREEN_WIDTH / 4)      //拖动距离阈值
 #define PAGE_DRAG_FLICK         20                          //抬手甩动阈值(px/采样)
 
-//底部导航图标：未选中 / 选中（顺序：主页、场景、设备、空调、新风）
+//底部导航图标：未选中 / 选中（顺序：主页、设备、空调、新风、地暖）
 static const u32 home_tab_unsel[USER_PAGE_CNT] = {
     UI_BUF_NAVIGATION_BAR_ICON_NAVBAR_HOME_UNSEL_BIN,
-    UI_BUF_NAVIGATION_BAR_ICON_NAVBAR_SC_UNSEL_BIN,
     UI_BUF_NAVIGATION_BAR_ICON_NAVBAR_DEV_UNSEL_BIN,
     UI_BUF_NAVIGATION_BAR_ICON_NAVBAR_AC_UNSEL_BIN,
     UI_BUF_NAVIGATION_BAR_ICON_NAVBAR_FR_UNSEL_BIN,
+    UI_BUF_NAVIGATION_BAR_ICON_NAVBAR_SC_UNSEL_BIN,      //地暖图标占位：暂用场景图标
 };
 static const u32 home_tab_sel[USER_PAGE_CNT] = {
     UI_BUF_NAVIGATION_BAR_ICON_NAVBAR_HOME_SEL_BIN,
-    UI_BUF_NAVIGATION_BAR_ICON_NAVBAR_SC_SEL_BIN,
     UI_BUF_NAVIGATION_BAR_ICON_NAVBAR_DEV_SEL_BIN,
     UI_BUF_NAVIGATION_BAR_ICON_NAVBAR_AC_SEL_BIN,
     UI_BUF_NAVIGATION_BAR_ICON_NAVBAR_FR_SEL_BIN,
+    UI_BUF_NAVIGATION_BAR_ICON_NAVBAR_SC_SEL_BIN,        //地暖图标占位：暂用场景图标
 };
 
 //页签索引对应的功能号
 static const u8 user_page_func[USER_PAGE_CNT] = {
     FUNC_CLOCK,         //主页
-    FUNC_ACTIVITY,      //场景
     FUNC_HEARTRATE,     //设备
     FUNC_SLEEP,         //空调
     FUNC_ALTITUDE,      //新风
+    FUNC_ACTIVITY,      //地暖(沿用原活动记录任务号)
 };
 
 //最近创建的公共页面框架控件（用于滑动转场时隐藏/恢复目标页 chrome）
@@ -54,6 +58,7 @@ typedef struct {
     compo_form_t *frm;
     widget_icon_t *bar;
     widget_icon_t *tabs[USER_PAGE_CNT];
+    bool navbar_visible;                //当前窗体导航栏应显示(BAR 档位)还是隐藏(NOBAR 档位)
     user_time_view_t time_small;
 } user_page_chrome_t;
 
@@ -61,15 +66,17 @@ static user_page_chrome_t user_page_chrome;
 
 static void user_page_chrome_visible(bool visible)
 {
+    bool navbar_visible = visible && user_page_chrome.navbar_visible;
+
     if (user_page_chrome.frm) {
         widget_set_visible(user_page_chrome.frm->icon, visible);
     }
     if (user_page_chrome.bar) {
-        widget_set_visible(user_page_chrome.bar, visible);
+        widget_set_visible(user_page_chrome.bar, navbar_visible);
     }
     for (u8 i = 0; i < USER_PAGE_CNT; i++) {
         if (user_page_chrome.tabs[i]) {
-            widget_set_visible(user_page_chrome.tabs[i], visible);
+            widget_set_visible(user_page_chrome.tabs[i], navbar_visible);
         }
     }
     if (user_page_chrome.time_small.hour) {
@@ -86,6 +93,7 @@ static void user_page_chrome_visible(bool visible)
 //显示/隐藏公共底部导航栏(背景条 + 页签图标)，不影响顶部小时间
 void func_user_page_navbar_set_visible(bool visible)
 {
+    user_page_chrome.navbar_visible = visible;
     if (user_page_chrome.bar) {
         widget_set_visible(user_page_chrome.bar, visible);
     }
@@ -96,16 +104,31 @@ void func_user_page_navbar_set_visible(bool visible)
     }
 }
 
+//查询当前公共页面框架导航栏是否处于显示状态(页面可据此选择对应底图)
+bool func_user_page_navbar_is_visible(void)
+{
+    return user_page_chrome.navbar_visible;
+}
+
 //带左右滑动动画切换页面：背景保持不动，仅 page_body 内容滑动
 static void func_user_page_slide_to(u8 active_idx, u8 target_idx)
 {
     u8 sta = user_page_func[target_idx];
 
     compo_form_t *frm_cur = func_cb.frm_main;
+    user_page_chrome_t chrome_cur = user_page_chrome;   //预览窗体销毁后恢复当前页句柄
+#if TUYA_HOME_LAYOUT_EN
+    tuya_layout_view_state_t view_cur;                  //预览窗体销毁后恢复当前页键控件池
+    tuya_layout_view_state_save(&view_cur);
+#endif
     func_user_time_register_enable(false);      //预览窗体不覆盖当前页的时间控件句柄
     compo_form_t *frm_new = func_create_form(sta);
     func_user_time_register_enable(true);
     if (frm_cur == NULL || frm_new == NULL) {
+        user_page_chrome = chrome_cur;
+#if TUYA_HOME_LAYOUT_EN
+        tuya_layout_view_state_restore(&view_cur);
+#endif
         func_cb.sta = sta;
         return;
     }
@@ -145,6 +168,10 @@ static void func_user_page_slide_to(u8 active_idx, u8 target_idx)
     func_process();
 
     compo_form_destroy(frm_new);
+    user_page_chrome = chrome_cur;
+#if TUYA_HOME_LAYOUT_EN
+    tuya_layout_view_state_restore(&view_cur);
+#endif
     func_cb.sta = sta;
 }
 
@@ -165,10 +192,19 @@ static void func_user_page_drag_to(u8 active_idx, u8 target_idx)
 
     u8 sta = user_page_func[target_idx];
     compo_form_t *frm_cur = func_cb.frm_main;
+    user_page_chrome_t chrome_cur = user_page_chrome;   //预览窗体销毁后恢复当前页句柄
+#if TUYA_HOME_LAYOUT_EN
+    tuya_layout_view_state_t view_cur;                  //预览窗体销毁后恢复当前页键控件池
+    tuya_layout_view_state_save(&view_cur);
+#endif
     func_user_time_register_enable(false);      //预览窗体不覆盖当前页的时间控件句柄
     compo_form_t *frm_new = func_create_form(sta);
     func_user_time_register_enable(true);
     if (frm_cur == NULL || frm_new == NULL) {
+        user_page_chrome = chrome_cur;
+#if TUYA_HOME_LAYOUT_EN
+        tuya_layout_view_state_restore(&view_cur);
+#endif
         func_cb.sta = sta;
         return;
     }
@@ -237,6 +273,10 @@ static void func_user_page_drag_to(u8 active_idx, u8 target_idx)
         user_page_chrome_visible(true);
         func_process();
         compo_form_destroy(frm_new);
+        user_page_chrome = chrome_cur;
+#if TUYA_HOME_LAYOUT_EN
+        tuya_layout_view_state_restore(&view_cur);
+#endif
         func_cb.sta = sta;
     } else {
         //回弹回当前页
@@ -244,6 +284,10 @@ static void func_user_page_drag_to(u8 active_idx, u8 target_idx)
         user_page_chrome_visible(true);
         func_process();
         compo_form_destroy(frm_new);
+        user_page_chrome = chrome_cur;
+#if TUYA_HOME_LAYOUT_EN
+        tuya_layout_view_state_restore(&view_cur);
+#endif
     }
 }
 
@@ -252,6 +296,10 @@ bool func_user_page_message(u8 active_idx, size_msg_t msg)
 {
     switch (msg) {
     case MSG_CTP_CLICK: {
+        //导航栏未显示时不响应底部页签点击
+        if (!user_page_chrome.navbar_visible) {
+            return false;
+        }
         point_t pt = ctp_get_sxy();
         if (pt.y < NAVBAR_BAR_TOP || pt.y >= GUI_SCREEN_HEIGHT) {
             return false;
@@ -313,24 +361,32 @@ compo_form_t *func_user_page_form_create(u8 active_idx)
     compo_form_set_bg(frm, UI_BUF_WALLPAPER_HOME_BG_IMG_BIN);
 
     //2) 固定导航栏：背景条 + 5 个页签图标（也在最外层 page）
+    //默认显隐跟随主页当前档位(BAR/NOBAR)，主页/设备页可在创建后按各自档位覆盖
+    bool navbar_visible = true;
+#if TUYA_HOME_LAYOUT_EN
+    navbar_visible = tuya_home_layout_navbar_enabled();
+#endif
+
     widget_icon_t *bar = widget_icon_create(frm->page, UI_BUF_XIAOMI_BAR_DEFAULE_NAVBAR_BG_IMG_BIN);
     widget_set_pos(bar, GUI_SCREEN_CENTER_X, NAVBAR_BAR_CY);
     widget_set_alpha(bar, 0x80);        //50% 透明度
+    widget_set_visible(bar, navbar_visible);
 
     widget_icon_t *tabs[USER_PAGE_CNT];
     for (u8 i = 0; i < USER_PAGE_CNT; i++) {
         tabs[i] = widget_icon_create(frm->page,
                                      (i == active_idx) ? home_tab_sel[i] : home_tab_unsel[i]);
         widget_set_pos(tabs[i], TAB_ICON_X(i), NAVBAR_BAR_CY);
+        widget_set_visible(tabs[i], navbar_visible);
     }
 
     //顶部正中心小时间（同时注册到全局时间控件）
-    func_user_time_view_create(&user_page_chrome.time_small, USER_TIME_TOP, frm->page,
-                               TOP_TIME_FONT, TOP_TIME_CY);
+    func_user_time_top_create(&user_page_chrome.time_small, frm->page, TOP_TIME_FONT, TOP_TIME_CY);
 
     //记录公共框架控件，供滑动转场时控制目标页 chrome 显隐
     user_page_chrome.frm = frm;
     user_page_chrome.bar = bar;
+    user_page_chrome.navbar_visible = navbar_visible;
     memcpy(user_page_chrome.tabs, tabs, sizeof(tabs));
 
     return frm;

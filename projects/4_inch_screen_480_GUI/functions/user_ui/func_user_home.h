@@ -6,6 +6,11 @@
 //创建用户主页窗体
 compo_form_t *func_user_home_form_create(void);
 
+#if !TUYA_HOME_LAYOUT_EN
+//主页消息处理，返回 true 表示已消费
+bool func_user_home_message(size_msg_t msg);
+#endif
+
 //创建带 50% 透明底图的页面图标
 void func_user_page_icon_create(compo_form_t *frm, u32 res, s16 x, s16 y);
 

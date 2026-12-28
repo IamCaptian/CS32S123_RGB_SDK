@@ -4,6 +4,7 @@
 #include "user_ui/func_user_time.h"
 #if TUYA_HOME_LAYOUT_EN
 #include "user_ui/Tuya_System_layout/tuya_home_layout.h"
+#include "user_ui/Tuya_System_layout/tuya_device_layout.h"
 #endif
 
 #if TRACE_EN
@@ -800,8 +801,17 @@ void evt_message(size_msg_t msg)
                 if (func_cb.sta == FUNC_CLOCK) {
                     tuya_home_layout_switch(id);
                 } else {
-                    //非主页只切全局档位，返回主页时按新档位重建
-                    tuya_layout_switch(id);
+                    //不在主页只更新主页档位，进入主页时按新档位重建
+                    tuya_home_layout_set(id);
+                }
+            } else if (msg >= EVT_TUYA_DEVICE_LAYOUT_SWITCH_BASE &&
+                       msg < (EVT_TUYA_DEVICE_LAYOUT_SWITCH_BASE + TUYA_LAYOUT_CNT)) {
+                tuya_layout_id_e id = (tuya_layout_id_e)(msg - EVT_TUYA_DEVICE_LAYOUT_SWITCH_BASE);
+                if (func_cb.sta == FUNC_HEARTRATE) {
+                    tuya_device_layout_switch(id);
+                } else {
+                    //不在设备页只更新设备页档位，进入设备页时按新档位重建
+                    tuya_device_layout_set(id);
                 }
             }
             break;

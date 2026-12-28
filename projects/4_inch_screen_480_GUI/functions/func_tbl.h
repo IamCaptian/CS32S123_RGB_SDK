@@ -70,7 +70,7 @@ compo_form_t *func_set_sub_rstfy_form_create(void);
 compo_form_t *func_set_sub_off_form_create(void);
 compo_form_t *func_calender_form_create(void);
 compo_form_t *func_volume_form_create(void);
-compo_form_t *func_activity_form_create(void);
+compo_form_t *func_floorheat_form_create(void);
 compo_form_t *func_bloodsugar_form_create(void);
 compo_form_t *func_bloodpressure_form_create(void);
 compo_form_t *func_flashlight_form_create(void);
@@ -156,7 +156,7 @@ const func_t tbl_func_create[] = {
     {FUNC_SETTING,                      func_set_sub_list_form_create},
     {FUNC_CALENDAER,                    func_calender_form_create},
     {FUNC_VOLUME,                       func_volume_form_create},
-    {FUNC_ACTIVITY,                     func_activity_form_create},
+    {FUNC_ACTIVITY,                     func_floorheat_form_create},
     {FUNC_FLASHLIGHT,                   func_flashlight_form_create},
     {FUNC_LIGHT,                        func_light_form_create},
     {FUNC_SET_SUB_DOUSING,              func_set_sub_dousing_form_create},
@@ -280,7 +280,7 @@ extern void func_set_sub_off(void);
 extern void func_set_sub_4g(void);
 extern void func_switching_to_menu(void);
 extern void func_volume(void);
-extern void func_activity(void);
+extern void func_floorheat(void);
 extern void func_sport_switching(void);
 extern void func_bloodsugar(void);
 extern void func_bloodpressure(void);
@@ -372,7 +372,7 @@ const func_t tbl_func_entry[] = {
     {FUNC_CALL_SUB_RECORD,              func_call_sub_record},          //电话--最近通话
     {FUNC_CALL_SUB_DIAL,                func_call_sub_dial},            //电话--拨号
     {FUNC_VOLUME,                       func_volume},                   //音量调节
-    {FUNC_ACTIVITY,                     func_activity},                 //活动记录
+    {FUNC_ACTIVITY,                     func_floorheat},                //地暖(沿用原活动记录任务号)
     {FUNC_FLASHLIGHT,                   func_flashlight},               //手电筒
     {FUNC_SETTING,                      func_set_sub_list},             //设置
     {FUNC_SET_SUB_DOUSING,              func_set_sub_dousing},          //设置--熄屏
@@ -500,7 +500,7 @@ void func_call_enter(void);
 void func_call_sub_record_enter(void);
 void func_call_sub_dial_enter(void);
 void func_volume_enter(void);
-void func_activity_enter(void);
+void func_floorheat_enter(void);
 void func_flashlight_enter(void);
 void func_set_sub_list_enter(void);
 void func_set_sub_dousing_enter(void);
@@ -523,7 +523,7 @@ void func_set_sub_off_enter(void);
 void func_charge_enter(void);
 void func_debug_enter(void);
 void func_smartstack_enter(void);
-void func_activity_enter(void);
+void func_floorheat_enter(void);
 #if FUNC_BT_EN
 void func_bt_enter(void);
 void func_bt_ring_enter(void);
@@ -623,7 +623,7 @@ const func_t tbl_func_enter[] = {
     {FUNC_CALL_SUB_RECORD,              func_call_sub_record_enter},          //电话--最近通话
     {FUNC_CALL_SUB_DIAL,                func_call_sub_dial_enter},            //电话--拨号
     {FUNC_VOLUME,                       func_volume_enter},                   //音量调节
-    {FUNC_ACTIVITY,                     func_activity_enter},                 //活动记录
+    {FUNC_ACTIVITY,                     func_floorheat_enter},                //地暖(沿用原活动记录任务号)
     {FUNC_FLASHLIGHT,                   func_flashlight_enter},               //手电筒
     {FUNC_SETTING,                      func_set_sub_list_enter},             //设置
     {FUNC_SET_SUB_DOUSING,              func_set_sub_dousing_enter},          //设置--熄屏
@@ -750,7 +750,7 @@ void func_call_exit(void);
 void func_call_sub_record_exit(void);
 void func_call_sub_dial_exit(void);
 void func_volume_exit(void);
-void func_activity_exit(void);
+void func_floorheat_exit(void);
 void func_flashlight_exit(void);
 void func_set_sub_exit(void);
 void func_set_sub_dousing_exit(void);
@@ -870,7 +870,7 @@ const func_t tbl_func_exit[] = {
     {FUNC_CALL_SUB_RECORD,              func_call_sub_record_exit},          //电话--最近通话
     {FUNC_CALL_SUB_DIAL,                func_call_sub_dial_exit},            //电话--拨号
     {FUNC_VOLUME,                       func_volume_exit},                   //音量调节
-    {FUNC_ACTIVITY,                     func_activity_exit},                 //活动记录
+    {FUNC_ACTIVITY,                     func_floorheat_exit},                //地暖(沿用原活动记录任务号)
     {FUNC_FLASHLIGHT,                   func_flashlight_exit},               //手电筒
     {FUNC_SETTING,                      func_set_sub_exit},             //设置
     {FUNC_SET_SUB_DOUSING,              func_set_sub_dousing_exit},          //设置--熄屏

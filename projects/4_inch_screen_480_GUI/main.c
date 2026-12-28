@@ -29,13 +29,6 @@ static void uart_hello_task(void *param)
         user_uart1_transmit(msg, sizeof(msg) - 1);
         user_uart2_transmit(msg, sizeof(msg) - 1);
 
-        //诊断: UART2(PB8/PB9) 每秒打印一次 RX 中断计数和 UART1 寄存器
-        //cnt 不再增长时, 看 RXEN(bit7)/RXIE(bit2) 是否还是 1、RXPND(bit9) 是否一直为 1
-        printf("[UART2] cnt=%d last_len=%d con=%08x cpnd=%08x\n",
-               (int)user_uart2_get_rx_isr_cnt(),
-               (int)user_uart2_get_rx_isr_last_len(),
-               UART1CON, UART1CPND);
-
         os_task_sleep(UART_HELLO_INTERVAL_MS);
     }
 }
@@ -56,7 +49,6 @@ static void uart_rx_task(void *param)
 {
     unsigned char buf[64];
     int n;
-    u32 tick = 0;
 
     (void)param;
 
@@ -72,14 +64,6 @@ static void uart_rx_task(void *param)
         if (n > 0) {
             printf("[UART1 RX %d] ", n);
             print_r(buf, n);
-        }
-
-        //临时诊断: 每秒打印一次 HSUT 寄存器, 发送数据时观察哪一位在变
-        if (++tick >= (1000 / UART_RX_POLL_MS)) {
-            tick = 0;
-            printf("[HSUT REG] con=%08x cpnd=%08x baud=%08x rxalv=%d rxadr=%08x fifo=%d\n",
-                   HSUT0CON, HSUT0CPND, HSUT0BAUD,
-                   (int)HSUT0RXCNT, HSUT0RXADR, (int)HSUT0FIFOCNT);
         }
 
         os_task_sleep(UART_RX_POLL_MS);
