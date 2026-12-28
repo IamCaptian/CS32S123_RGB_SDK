@@ -8892,13 +8892,13 @@
 1795662288 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\xcfg.h
 	"Output/bin/xcfg.h"
 
-1798189951 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\output\bin\xcfg.h
+1798452498 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\output\bin\xcfg.h
 
 1798187611 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\config.h
 	"config_define.h"
 	"config_extra.h"
 
-1798011505 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func.h
+1798443195 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func.h
 	"common/msgbox.h"
 	"common/listbox.h"
 	"common/rotary.h"
@@ -8973,14 +8973,14 @@
 
 1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\res.h
 
-1798181741 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\ui.h
+1798450460 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\ui.h
 
 1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\ui_external.h
 
 1796132050 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\ui_compat.h
 	"ui.h"
 
-1798088362 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_home.h
+1798448605 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_home.h
 	"include.h"
 
 1797406369 d:\cs32s123_rgb_sdk\platform\gui\ctp\ctp_gt911.c
@@ -9042,17 +9042,19 @@
 	"func.h"
 	"func_bt.h"
 
-1798088367 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func.c
+1798443935 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func.c
 	"include.h"
 	"func_menu.h"
 	"func_tbl.h"
 	"user_ui/func_user_time.h"
+	"user_ui/Tuya_System_layout/tuya_home_layout.h"
+	"user_ui/Tuya_System_layout/tuya_device_layout.h"
 
 1795154802 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_menu.h
 
-1798011505 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_tbl.h
+1798443195 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_tbl.h
 
-1798188016 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_time.h
+1798440171 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_time.h
 	"include.h"
 
 1798088367 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_activity.c
@@ -9064,7 +9066,7 @@
 1795762190 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_scene.h
 	"include.h"
 
-1798088349 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_chrome.h
+1798449595 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_chrome.h
 	"include.h"
 
 1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_address_book.c
@@ -9173,7 +9175,7 @@
 	"include.h"
 	"func.h"
 
-1798187632 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock.c
+1798440186 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_clock.c
 	"include.h"
 	"func.h"
 	"func_clock.h"
@@ -9299,11 +9301,12 @@
 	"include.h"
 	"func.h"
 
-1798088368 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_heartrate.c
+1798442979 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_heartrate.c
 	"include.h"
 	"func.h"
 	"user_ui/func_user_device.h"
 	"user_ui/func_user_chrome.h"
+	"user_ui/Tuya_System_layout/tuya_device_layout.h"
 
 1795762568 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_device.h
 	"include.h"
@@ -9576,34 +9579,36 @@
 	"func_user_chrome.h"
 	"func_user_ac.h"
 
-1798182182 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_chrome.c
+1798449528 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_chrome.c
 	"include.h"
 	"func.h"
 	"func_user_chrome.h"
 	"func_user_time.h"
 	"func_user_dropdown.h"
+	"Tuya_System_layout/tuya_layout_manage.h"
+	"Tuya_System_layout/tuya_home_layout.h"
 
 1798076800 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_dropdown.h
 	"include.h"
 
-1798088375 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_device.c
+1798442979 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_device.c
 	"include.h"
 	"func_user_home.h"
 	"func_user_chrome.h"
 	"func_user_device.h"
+	"Tuya_System_layout/tuya_device_layout.h"
 
 1798096940 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_dropdown.c
 	"include.h"
 	"func.h"
 	"func_user_dropdown.h"
 
-1798088375 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_fresh.c
+1798449542 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_fresh.c
 	"include.h"
-	"func_user_home.h"
 	"func_user_chrome.h"
 	"func_user_fresh.h"
 
-1798187631 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_home.c
+1798448617 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_home.c
 	"include.h"
 	"func.h"
 	"func_user_home.h"
@@ -9617,7 +9622,7 @@
 	"func_user_chrome.h"
 	"func_user_scene.h"
 
-1798188017 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_time.c
+1798440178 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_time.c
 	"include.h"
 	"func_user_time.h"
 
@@ -9630,8 +9635,9 @@
 1795154802 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\i18n\lang_zh.c
 	"include.h"
 
-1797226854 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\main.c
+1798444587 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\main.c
 	"include.h"
+	"hooch_uart0_cli.h"
 	"hooch_uart1_driver.h"
 	"hooch_uart2_driver.h"
 
@@ -9673,17 +9679,86 @@
 1797227171 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\ram.ld
 	"config.h"
 
-1798187599 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout.h
+1798446040 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout.h
 	"include.h"
 	"tuya_layout_manage.h"
 
-1798187718 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_layout_manage.h
+1798443949 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_layout_manage.h
 	"include.h"
 
-1798188340 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout.c
+1798452082 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout.c
 	"include.h"
 	"func.h"
 	"func_user_chrome.h"
 	"func_user_time.h"
 	"tuya_home_layout.h"
+
+1798443936 source:d:\cs32s123_rgb_sdk\seawin_expand\hooch_driver\hooch_uart0_cli.c
+	"include.h"
+	"hooch_uart0_cli.h"
+	"tuya_home_layout.h"
+	"tuya_device_layout.h"
+	<string.h>
+
+1798435071 d:\cs32s123_rgb_sdk\seawin_expand\hooch_driver\hooch_uart0_cli.h
+
+1798443925 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_device_layout.h
+	"include.h"
+	"tuya_layout_manage.h"
+
+1798443183 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\func_floorheat.c
+	"include.h"
+	"func.h"
+	"user_ui/func_user_floorheat.h"
+	"user_ui/func_user_chrome.h"
+
+1798443181 d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_floorheat.h
+	"include.h"
+
+1798449545 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\func_user_floorheat.c
+	"include.h"
+	"func_user_chrome.h"
+	"func_user_floorheat.h"
+
+1798451246 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_device_layout.c
+	"include.h"
+	"func.h"
+	"func_user_chrome.h"
+	"tuya_device_layout.h"
+
+1798438254 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout_bar_2key.c
+	"include.h"
+	"tuya_layout_manage.h"
+
+1798436656 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout_bar_4key.c
+	"include.h"
+	"tuya_layout_manage.h"
+
+1798436658 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout_bar_6key.c
+	"include.h"
+	"tuya_layout_manage.h"
+
+1798439268 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout_bar_8key.c
+	"include.h"
+	"tuya_layout_manage.h"
+
+1798438997 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout_nobar_2key.c
+	"include.h"
+	"tuya_layout_manage.h"
+
+1798439076 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout_nobar_4key.c
+	"include.h"
+	"tuya_layout_manage.h"
+
+1798439082 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout_nobar_6key.c
+	"include.h"
+	"tuya_layout_manage.h"
+
+1798439308 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_home_layout_nobar_8key.c
+	"include.h"
+	"tuya_layout_manage.h"
+
+1798443956 source:d:\cs32s123_rgb_sdk\projects\4_inch_screen_480_gui\functions\user_ui\tuya_system_layout\tuya_layout_manage.c
+	"include.h"
+	"tuya_layout_manage.h"
 

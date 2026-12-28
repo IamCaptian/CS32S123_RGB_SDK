@@ -11,18 +11,17 @@
 #define AC_MODE_BG_HALF             30
 #define AC_POWER_DX                 174     //电源按钮中心相对屏幕中心 X
 #define AC_POWER_TOP_OFFSET         52      //电源按钮中心相对背景顶部偏移
-//模式底图内部：图标/文字放上半区，避让下方叠压的大温度
-#define AC_MODE_ICON_CY_OFFSET      (-32)   //模式图标中心相对底图中心偏移
-#define AC_MODE_TEXT_CY_OFFSET      4       //模式文字中心相对底图中心偏移
+//模式底图上方并排文字：制冷 / 低风
+#define AC_MODE_LABEL_CY_OFFSET     (-79)   //并排文字中心相对底图中心偏移
+#define AC_MODE_LABEL_DX            40      //并排文字中心相对屏幕中心 X 偏移
 //主温度：上沿压住模式底图下沿一半(温度中心落在底图下沿，上半个温度叠在底图上)
 #define AC_VALUE_CY_OFFSET          AC_MODE_BG_HALF
 #define AC_VALUE_DX                 (-20)   //主数值中心相对屏幕中心 X
 #define AC_UNIT_DX                  62      //单位中心相对屏幕中心 X
 #define AC_UNIT_CY_OFFSET           14      //单位中心相对主数值中心偏移
-//底部横向操作区：温度减 / 风速 / 温度加
+//底部横向操作区：模式 / 风速 / 温度减 / 温度加
 #define AC_ROW_BOTTOM_OFFSET        56      //操作区中心距内容区底边(屏幕底或导航栏顶)：图标半高 20 + 留白 36
-#define AC_BOTTOM_DX                100     //温度减/加图标中心相对屏幕中心 X
-#define AC_ROW_TEXT_GAP             30      //风速图标与风速文字中心间距
+#define AC_BOTTOM_STEP              100     //底部并排图标中心间距
 
 //空调页居中文本控件创建
 static widget_text_t *ac_text_create(widget_page_t *parent, u32 font, const char *text, s16 x, s16 y)
@@ -65,27 +64,30 @@ compo_form_t *func_user_ac_form_create(void)
     ac_icon_create(frm->page_body, UI_BUF_AC_ICON_HVAC_FUN_ON_BIN,
                    GUI_SCREEN_CENTER_X + AC_POWER_DX, bg_top + AC_POWER_TOP_OFFSET);
 
-    //模式底图(160x122)居中 + 模式图标/文字(底图上半区)
+    //模式底图上方并排文字：制冷 / 低风
+    ac_text_create(frm->page_body, UI_BUF_0FONT_HVAC_MODEFAN_FONT_18_BIN, "制冷",
+                   GUI_SCREEN_CENTER_X - AC_MODE_LABEL_DX, bg_cy + AC_MODE_LABEL_CY_OFFSET);
+    ac_text_create(frm->page_body, UI_BUF_0FONT_HVAC_MODEFAN_FONT_18_BIN, "低风",
+                   GUI_SCREEN_CENTER_X + AC_MODE_LABEL_DX, bg_cy + AC_MODE_LABEL_CY_OFFSET);
+
+    //模式底图(160x122)居中
     ac_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_MODE_BG_IMG_COLD_BIN, GUI_SCREEN_CENTER_X, bg_cy);
-    ac_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_MODE_ICON_COLD_BIN,
-                   GUI_SCREEN_CENTER_X, bg_cy + AC_MODE_ICON_CY_OFFSET);
-    ac_text_create(frm->page_body, UI_BUF_0FONT_FONT_CH_18_BIN, "制冷",
-                   GUI_SCREEN_CENTER_X, bg_cy + AC_MODE_TEXT_CY_OFFSET);
 
     //主温度：上沿压住模式底图下沿一半
     s16 value_cy = bg_cy + AC_VALUE_CY_OFFSET;
-    ac_text_create(frm->page_body, UI_BUF_0FONT_FONT_CH_18_BIN, "26",
+    ac_text_create(frm->page_body, UI_BUF_0FONT_HVAC_TEMP_FONT_90_BIN, "26",
                    GUI_SCREEN_CENTER_X + AC_VALUE_DX, value_cy);
 
-    //底部横向操作区：温度减 / 风速 / 温度加
+    //底部横向操作区：模式 / 风速 / 温度减 / 温度加 四图标并排
     s16 row_cy = area_bottom - AC_ROW_BOTTOM_OFFSET;
+    s16 row_x0 = GUI_SCREEN_CENTER_X - AC_BOTTOM_STEP * 3 / 2;
+    ac_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_MODE_ICON_COLD_BIN, row_x0, row_cy);
+    ac_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_FAN_ICON_LOW_BIN,
+                   row_x0 + AC_BOTTOM_STEP, row_cy);
     ac_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_FUN_ICON_SUB_BIN,
-                   GUI_SCREEN_CENTER_X - AC_BOTTOM_DX, row_cy);
-    ac_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_FAN_ICON_LOW_BIN, GUI_SCREEN_CENTER_X, row_cy);
+                   row_x0 + AC_BOTTOM_STEP * 2, row_cy);
     ac_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_FUN_ICON_ADD_BIN,
-                   GUI_SCREEN_CENTER_X + AC_BOTTOM_DX, row_cy);
-    ac_text_create(frm->page_body, UI_BUF_0FONT_FONT_CH_18_BIN, "低风",
-                   GUI_SCREEN_CENTER_X, row_cy + AC_ROW_TEXT_GAP);
+                   row_x0 + AC_BOTTOM_STEP * 3, row_cy);
 
     return frm;
 }
