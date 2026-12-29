@@ -8,20 +8,23 @@
 #define FRESH_BG_H_NOBAR            404
 #define FRESH_NAVBAR_H              64      //与公共页面框架底部导航栏高度一致
 //模式底图(160x122)居中，半高 61 用于温度叠压定位
-#define FRESH_MODE_BG_HALF          61
+#define FRESH_MODE_BG_HALF          30
 #define FRESH_POWER_DX              174     //电源按钮中心相对屏幕中心 X
 #define FRESH_POWER_TOP_OFFSET      52      //电源按钮中心相对背景顶部偏移
-//模式底图内部：图标/文字放上半区，避让下方叠压的大温度
-#define FRESH_MODE_ICON_CY_OFFSET   (-32)   //模式图标中心相对底图中心偏移
-#define FRESH_MODE_TEXT_CY_OFFSET   4       //模式文字中心相对底图中心偏移
+//左上角页面标题：新风
+#define FRESH_TITLE_X               70      //标题中心 X(左侧留白 16 + 半宽 28)
+#define FRESH_TITLE_TOP_OFFSET      40      //标题中心距背景顶部偏移
+//模式底图上方并排文字：制冷 / 低风
+#define FRESH_MODE_LABEL_CY_OFFSET  (-79)   //并排文字中心相对底图中心偏移
+#define FRESH_MODE_LABEL_DX         40      //并排文字中心相对屏幕中心 X 偏移
 //主温度：上沿压住模式底图下沿一半(温度中心落在底图下沿，上半个温度叠在底图上)
 #define FRESH_VALUE_CY_OFFSET       FRESH_MODE_BG_HALF
-#define FRESH_VALUE_DX              (-20)   //主数值中心相对屏幕中心 X
+#define FRESH_VALUE_DX              (-10)   //主数值中心相对屏幕中心 X
 #define FRESH_UNIT_DX               62      //单位中心相对屏幕中心 X
 #define FRESH_UNIT_CY_OFFSET        14      //单位中心相对主数值中心偏移
-//底部横向操作区：新风页仅风速居中
-#define FRESH_ROW_BOTTOM_OFFSET     56      //操作区中心距内容区底边(屏幕底或导航栏顶)：图标半高 20 + 留白 36
-#define FRESH_ROW_TEXT_GAP          30      //风速图标与风速文字中心间距
+//底部横向操作区：模式 / 风速 / 温度减 / 温度加
+#define FRESH_ROW_BOTTOM_OFFSET     76      //操作区中心距内容区底边(屏幕底或导航栏顶)：图标半高 20 + 留白 36
+#define FRESH_BOTTOM_STEP           100     //底部并排图标中心间距
 
 //新风页居中文本控件创建
 static widget_text_t *fresh_text_create(widget_page_t *parent, u32 font, const char *text, s16 x, s16 y)
@@ -44,7 +47,7 @@ static widget_icon_t *fresh_icon_create(widget_page_t *parent, u32 res, s16 x, s
     return icon;
 }
 
-//创建用户新风窗体：送风 24℃ 低风，纯静态展示
+//创建用户新风窗体：制冷 22℃ 低风，纯静态展示
 compo_form_t *func_user_fresh_form_create(void)
 {
     compo_form_t *frm = func_user_page_form_create(USER_PAGE_FRESH);
@@ -60,29 +63,41 @@ compo_form_t *func_user_fresh_form_create(void)
                       has_navbar ? UI_BUF_AC_ICON_HVAC_BG_IMG_BAR_BIN : UI_BUF_AC_ICON_HVAC_BG_IMG_NOBAR_BIN,
                       GUI_SCREEN_CENTER_X, bg_cy);
 
+    //左上角页面标题：新风
+    fresh_text_create(frm->page_body, UI_BUF_0FONT_HVAC_TITLE_FONT_28_BIN, "新风",
+                      FRESH_TITLE_X, bg_top + FRESH_TITLE_TOP_OFFSET);
+
     //电源按钮：背景区右上角
     fresh_icon_create(frm->page_body, UI_BUF_AC_ICON_HVAC_FUN_ON_BIN,
                       GUI_SCREEN_CENTER_X + FRESH_POWER_DX, bg_top + FRESH_POWER_TOP_OFFSET);
 
-    //模式底图(160x122)居中 + 模式图标/文字(底图上半区)
-    fresh_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_MODE_BG_IMG_FAN_BIN, GUI_SCREEN_CENTER_X, bg_cy);
-    fresh_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_MODE_ICON_FAN_BIN,
-                      GUI_SCREEN_CENTER_X, bg_cy + FRESH_MODE_ICON_CY_OFFSET);
-    fresh_text_create(frm->page_body, UI_BUF_0FONT_FONT_CH_18_BIN, "送风",
-                      GUI_SCREEN_CENTER_X, bg_cy + FRESH_MODE_TEXT_CY_OFFSET);
+    //模式底图上方并排文字：制冷 / 低风
+    fresh_text_create(frm->page_body, UI_BUF_0FONT_HVAC_MODEFAN_FONT_18_BIN, "制冷",
+                      GUI_SCREEN_CENTER_X - FRESH_MODE_LABEL_DX, bg_cy + FRESH_MODE_LABEL_CY_OFFSET);
+    fresh_text_create(frm->page_body, UI_BUF_0FONT_HVAC_MODEFAN_FONT_18_BIN, "低风",
+                      GUI_SCREEN_CENTER_X + FRESH_MODE_LABEL_DX, bg_cy + FRESH_MODE_LABEL_CY_OFFSET);
+
+    //模式底图(160x122)居中
+    fresh_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_MODE_BG_IMG_COLD_BIN, GUI_SCREEN_CENTER_X, bg_cy);
 
     //主温度：上沿压住模式底图下沿一半
     s16 value_cy = bg_cy + FRESH_VALUE_CY_OFFSET;
-    fresh_text_create(frm->page_body, UI_BUF_0FONT_FONT_NUM_72_BIN, "24",
+    fresh_text_create(frm->page_body, UI_BUF_0FONT_HVAC_TEMP_FONT_90_5_BIN, "22",
                       GUI_SCREEN_CENTER_X + FRESH_VALUE_DX, value_cy);
-    fresh_text_create(frm->page_body, UI_BUF_0FONT_FONT_NUM_38_BIN, "℃",
-                      GUI_SCREEN_CENTER_X + FRESH_UNIT_DX, value_cy + FRESH_UNIT_CY_OFFSET);
 
-    //底部横向操作区：风速
+    //底部横向操作区：模式 / 风速 / 温度减 / 温度加 四图标并排
     s16 row_cy = area_bottom - FRESH_ROW_BOTTOM_OFFSET;
-    fresh_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_FAN_ICON_LOW_BIN, GUI_SCREEN_CENTER_X, row_cy);
-    fresh_text_create(frm->page_body, UI_BUF_0FONT_FONT_CH_18_BIN, "低风",
-                      GUI_SCREEN_CENTER_X, row_cy + FRESH_ROW_TEXT_GAP);
+    s16 row_x0 = GUI_SCREEN_CENTER_X - FRESH_BOTTOM_STEP * 3 / 2;
+    //四图标公共背景条(置于图标之后先绘制，位于下层)
+    fresh_icon_create(frm->page_body, UI_BUF_AC_ICON_HVAC_BTN_BG_IMG_BIN,
+                      GUI_SCREEN_CENTER_X, row_cy);
+    fresh_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_MODE_ICON_COLD_BIN, row_x0, row_cy);
+    fresh_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_FAN_ICON_LOW_BIN,
+                      row_x0 + FRESH_BOTTOM_STEP, row_cy);
+    fresh_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_FUN_ICON_SUB_BIN,
+                      row_x0 + FRESH_BOTTOM_STEP * 2, row_cy);
+    fresh_icon_create(frm->page_body, UI_BUF_AC_ICON_AC_FUN_ICON_ADD_BIN,
+                      row_x0 + FRESH_BOTTOM_STEP * 3, row_cy);
 
     return frm;
 }

@@ -7,9 +7,8 @@
 #define DROPDOWN_PANEL_ALPHA    0xb0                            //面板透明度
 #define DROPDOWN_MASK_ALPHA     140                             //遮罩透明度
 #define DROPDOWN_PANEL_RADIUS   24                              //面板圆角
-#define DROPDOWN_ICON_DX        125
-#define DROPDOWN_ICON_Y_TOP     105
-#define DROPDOWN_ICON_Y_BOT     255
+#define DROPDOWN_SET_ICON_SIZE  64                              //右上角设置图标尺寸(64x64)
+#define DROPDOWN_SET_ICON_MARGIN 16                             //图标距面板上/右边缘间距
 
 //滑动动画参数
 #define DROPDOWN_TICK_MS        18
@@ -18,14 +17,6 @@
 //拖动判定参数
 #define DROPDOWN_DRAG_SWITCH    (DROPDOWN_PANEL_H / 3)          //拖动距离阈值
 #define DROPDOWN_DRAG_FLICK     20                              //抬手甩动阈值(px/采样)
-
-//下拉页面占位图标
-static const u32 dropdown_icon[4] = {
-    UI_BUF_HOME_ICON_HOME_ICON_AWAY_BIN,
-    UI_BUF_HOME_ICON_HOME_ICON_HOME_BIN,
-    UI_BUF_HOME_ICON_HOME_ICON_VIDEO_BIN,
-    UI_BUF_HOME_ICON_HOME_ICON_READ_BIN,
-};
 
 typedef struct {
     compo_form_t *frm;
@@ -64,18 +55,11 @@ static compo_form_t *func_user_dropdown_form_create(user_dropdown_t *dd)
     compo_shape_set_radius(bg, DROPDOWN_PANEL_RADIUS);
     compo_shape_set_location(bg, GUI_SCREEN_CENTER_X, DROPDOWN_PANEL_H / 2, GUI_SCREEN_WIDTH, DROPDOWN_PANEL_H);
 
-    //占位内容：2x2 图标
-    for (u8 i = 0; i < 4; i++) {
-        s16 x = GUI_SCREEN_CENTER_X + ((i & 1) ? DROPDOWN_ICON_DX : -DROPDOWN_ICON_DX);
-        s16 y = (i < 2) ? DROPDOWN_ICON_Y_TOP : DROPDOWN_ICON_Y_BOT;
-
-        widget_icon_t *icon_bg = widget_icon_create(panel, UI_BUF_HOME_ICON_HOME_BTN_BG_TYPE2_RELEASE_BIN);
-        widget_set_pos(icon_bg, x, y);
-        widget_set_alpha(icon_bg, 0xC0);
-
-        widget_icon_t *icon = widget_icon_create(panel, dropdown_icon[i]);
-        widget_set_pos(icon, x, y);
-    }
+    //右上角设置图标
+    widget_icon_t *set_icon = widget_icon_create(panel, UI_BUF_DROPDOWN_ICON_DROP_SET_ICON_BIN);
+    widget_set_pos(set_icon,
+                   GUI_SCREEN_WIDTH - DROPDOWN_SET_ICON_MARGIN - DROPDOWN_SET_ICON_SIZE / 2,
+                   DROPDOWN_SET_ICON_MARGIN + DROPDOWN_SET_ICON_SIZE / 2);
 
     dd->frm = frm;
     dd->panel = panel;

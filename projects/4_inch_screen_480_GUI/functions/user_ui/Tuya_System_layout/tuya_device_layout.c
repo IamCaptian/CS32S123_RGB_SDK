@@ -60,7 +60,7 @@ static const tuya_layout_id_e device_fallback_tbl[TUYA_LAYOUT_CNT] = {
     TUYA_LAYOUT_NOBAR_8KEY, //NOBAR_8KEY
 };
 
-static tuya_layout_id_e device_layout_id = TUYA_LAYOUT_NOBAR_4KEY;  //TODO: 后续改为从 NVS 读取
+static tuya_layout_id_e device_layout_id = TUYA_LAYOUT_BAR_4KEY;  //TODO: 后续改为从 NVS 读取
 
 //设备页当前实际生效的布局档位(2键档位已按 BAR/NOBAR 回退到 4 键)
 const tuya_layout_t *tuya_device_layout_effective(void)

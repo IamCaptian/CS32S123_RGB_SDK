@@ -70,7 +70,7 @@ typedef struct {
 } tuya_home_header_t;
 static tuya_home_header_t home_header;
 static user_time_view_t home_time;          //主页大时间句柄(预览窗体未注册时也需控制显隐)
-static tuya_layout_id_e home_layout_id = TUYA_LAYOUT_NOBAR_2KEY;   //TODO: 后续改为从 NVS 读取
+static tuya_layout_id_e home_layout_id = TUYA_LAYOUT_BAR_4KEY;   //TODO: 后续改为从 NVS 读取
 
 //主页当前选择的布局档位
 static const tuya_layout_t *home_layout_get(void)
