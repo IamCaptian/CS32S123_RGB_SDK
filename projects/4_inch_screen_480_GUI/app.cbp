@@ -1065,6 +1065,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="functions/user_ui/func_user_dropdown.h" />
+		<Unit filename="functions/user_ui/Setting/func_user_setting.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Setting/func_user_setting.h" />
 		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_layout_manage.c">
 			<Option compilerVar="CC" />
 		</Unit>

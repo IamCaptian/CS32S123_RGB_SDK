@@ -1,6 +1,7 @@
 #include "include.h"
 #include "func.h"
 #include "func_user_dropdown.h"
+#include "Setting/func_user_setting.h"
 
 //下拉页面布局参数
 #define DROPDOWN_PANEL_H        (GUI_SCREEN_HEIGHT * 3 / 4)     //面板高度
@@ -9,6 +10,8 @@
 #define DROPDOWN_PANEL_RADIUS   24                              //面板圆角
 #define DROPDOWN_SET_ICON_SIZE  64                              //右上角设置图标尺寸(64x64)
 #define DROPDOWN_SET_ICON_MARGIN 16                             //图标距面板上/右边缘间距
+#define DROPDOWN_SET_ICON_CX    (GUI_SCREEN_WIDTH - DROPDOWN_SET_ICON_MARGIN - DROPDOWN_SET_ICON_SIZE / 2)
+#define DROPDOWN_SET_ICON_CY    (DROPDOWN_SET_ICON_MARGIN + DROPDOWN_SET_ICON_SIZE / 2)
 
 //滑动动画参数
 #define DROPDOWN_TICK_MS        18
@@ -57,9 +60,7 @@ static compo_form_t *func_user_dropdown_form_create(user_dropdown_t *dd)
 
     //右上角设置图标
     widget_icon_t *set_icon = widget_icon_create(panel, UI_BUF_DROPDOWN_ICON_DROP_SET_ICON_BIN);
-    widget_set_pos(set_icon,
-                   GUI_SCREEN_WIDTH - DROPDOWN_SET_ICON_MARGIN - DROPDOWN_SET_ICON_SIZE / 2,
-                   DROPDOWN_SET_ICON_MARGIN + DROPDOWN_SET_ICON_SIZE / 2);
+    widget_set_pos(set_icon, DROPDOWN_SET_ICON_CX, DROPDOWN_SET_ICON_CY);
 
     dd->frm = frm;
     dd->panel = panel;
@@ -127,6 +128,7 @@ void func_user_dropdown_open(void)
 
     //展开后消息循环
     bool show = true;
+    bool open_setting = false;
     while (show) {
         size_msg_t msg = msg_dequeue();
         switch (msg) {
@@ -149,6 +151,13 @@ void func_user_dropdown_open(void)
             //点击面板外遮罩区域收起
             point_t pt = ctp_get_sxy();
             if (pt.y >= DROPDOWN_PANEL_H) {
+                show = false;
+            } else if (pt.x >= DROPDOWN_SET_ICON_CX - DROPDOWN_SET_ICON_SIZE / 2 &&
+                       pt.x <= DROPDOWN_SET_ICON_CX + DROPDOWN_SET_ICON_SIZE / 2 &&
+                       pt.y >= DROPDOWN_SET_ICON_CY - DROPDOWN_SET_ICON_SIZE / 2 &&
+                       pt.y <= DROPDOWN_SET_ICON_CY + DROPDOWN_SET_ICON_SIZE / 2) {
+                //点击右上角设置图标：收起后进入设置页面
+                open_setting = true;
                 show = false;
             }
             break;
@@ -179,4 +188,8 @@ void func_user_dropdown_open(void)
     }
     compo_form_destroy(frm);
     func_process();
+
+    if (open_setting) {
+        func_user_setting_open();
+    }
 }
