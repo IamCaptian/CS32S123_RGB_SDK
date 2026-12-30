@@ -1069,6 +1069,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="functions/user_ui/Setting/func_user_setting.h" />
+		<Unit filename="functions/user_ui/Common/func_user_keypad.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Common/func_user_keypad.h" />
 		<Unit filename="functions/user_ui/Tuya_System_layout/tuya_layout_manage.c">
 			<Option compilerVar="CC" />
 		</Unit>

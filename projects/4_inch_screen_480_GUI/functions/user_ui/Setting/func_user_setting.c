@@ -1,6 +1,7 @@
 #include "include.h"
 #include "func.h"
 #include "func_user_setting.h"
+#include "Common/func_user_keypad.h"
 
 //---------------- 设置页面布局参数 ----------------
 #define SETTING_HEADER_H        84                              //顶部标题栏高度
@@ -33,11 +34,13 @@
 #define SETTING_MENU_W          96                              //弹出菜单宽度
 #define SETTING_MENU_ITEM_H     48                              //菜单项高度
 #define SETTING_MENU_GAP        4                               //菜单项间距
-#define SETTING_MENU_H          (SETTING_MENU_ITEM_H * 2 + SETTING_MENU_GAP)
+#define SETTING_MENU_ITEM_STRIDE (SETTING_MENU_ITEM_H + SETTING_MENU_GAP)
+#define SETTING_MENU_DISP_CNT   4                               //弹出菜单最多同时显示的选项数
+#define SETTING_MENU_TEXT_CNT   (SETTING_MENU_DISP_CNT + 1)     //菜单内复用的文字控件数(含半露项)
+#define SETTING_MENU_MAX_H      (SETTING_MENU_DISP_CNT * SETTING_MENU_ITEM_H + (SETTING_MENU_DISP_CNT - 1) * SETTING_MENU_GAP)
 #define SETTING_MENU_RADIUS     12                              //弹出菜单圆角
 #define SETTING_MENU_ALPHA      0xE0                            //弹出菜单透明度
 #define SETTING_MENU_MARGIN     8                               //弹出菜单距屏幕边缘间距
-#define SETTING_MENU_OPTION_CNT 2                               //可选值数量(1/2)
 
 //滑动动画参数
 #define SETTING_TICK_MS         16
@@ -48,18 +51,19 @@
 typedef struct {
     const char *name;                                           //显示文字
     u32 icon;                                                   //图标资源
+    u8 option_cnt;                                              //下拉框可选值数量(1 ~ option_cnt)
 } setting_item_t;
 
 static const setting_item_t tbl_setting_item[] = {
-    {"DALI设置",     UI_BUF_DROPDOWN_ICON_DROP_SET_ICON_BIN},
-    {"亮度设置",     UI_BUF_HOME_ICON_HOME_ICON_LED_ON_BIN},
-    {"开启组网",     UI_BUF_HOME_ICON_HOME_ICON_HOME_BIN},
-    {"关于本机",     UI_BUF_HOME_ICON_HOME_ICON_READ_BIN},
-    {"网络状态",     UI_BUF_HOME_ICON_HOME_ICON_VIDEO_BIN},
-    {"语言设置",     UI_BUF_HOME_ICON_HOME_ICON_CURTAIN_BIN},
-    {"时间设置",     UI_BUF_HOME_ICON_HOME_ICON_AWAY_BIN},
-    {"恢复出厂设置", UI_BUF_DROPDOWN_ICON_DROP_SET_ICON_BIN},
-    {"重启设备",     UI_BUF_HOME_ICON_HOME_ICON_HOME_BIN},
+    {"DALI设置",     UI_BUF_DROPDOWN_ICON_DROP_SET_ICON_BIN,          2},
+    {"亮度设置",     UI_BUF_HOME_ICON_HOME_ICON_LED_ON_BIN,           2},
+    {"开启组网",     UI_BUF_HOME_ICON_HOME_ICON_HOME_BIN,             2},
+    {"关于本机",     UI_BUF_HOME_ICON_HOME_ICON_READ_BIN,             2},
+    {"网络状态",     UI_BUF_HOME_ICON_HOME_ICON_VIDEO_BIN,            2},
+    {"语言设置",     UI_BUF_HOME_ICON_HOME_ICON_CURTAIN_BIN,          2},
+    {"时间设置",     UI_BUF_HOME_ICON_HOME_ICON_AWAY_BIN,             2},
+    {"恢复出厂设置", UI_BUF_DROPDOWN_ICON_DROP_SET_ICON_BIN,          2},
+    {"重启设备",     UI_BUF_HOME_ICON_HOME_ICON_HOME_BIN,             20},
 };
 #define SETTING_ITEM_CNT        ((int)(sizeof(tbl_setting_item) / sizeof(tbl_setting_item[0])))
 
@@ -68,31 +72,55 @@ static const setting_item_t tbl_setting_item[] = {
 #define SETTING_CONTENT_H       (SETTING_ITEM_CNT * SETTING_ROW_H + (SETTING_ITEM_CNT - 1) * SETTING_ROW_GAP)
 #define SETTING_SCROLL_MAX      ((SETTING_CONTENT_H > SETTING_VIEW_H) ? (SETTING_CONTENT_H - SETTING_VIEW_H) : 0)
 
-//各列表项选择值(0表示默认值1，2表示选中2)
+//各列表项选择值(0表示未设置，按1处理)
 static u8 setting_sel[SETTING_ITEM_CNT];
+
+//DALI设置点击后请求打开数字键盘
+static bool s_open_keypad = false;
+
+//DALI设置键盘结果回调：仅打印验证，实际项目可写入 sys_cb/全局状态
+static void dali_keypad_result(u32 value, bool confirmed)
+{
+    if (confirmed) {
+        printf("DALI keypad ok: %u\n", (unsigned)value);
+    } else {
+        printf("DALI keypad cancel\n");
+    }
+}
 
 typedef struct {
     compo_form_t *frm;
     widget_page_t *list_page;
-    widget_text_t *sel_txt[SETTING_ITEM_CNT];   //选择框数值文字
-    compo_shape_t *menu_bg;                     //弹出菜单背景
-    widget_text_t *menu_txt[SETTING_MENU_OPTION_CNT];
-    s16 menu_cy;                                //弹出菜单中心 Y
-    int menu_item;                              //弹出菜单对应的列表项索引，<0 表示未打开
-    s32 scroll;                                 //当前滚动偏移
-    s32 scroll_max;                             //最大滚动偏移
+    widget_text_t *sel_txt[SETTING_ITEM_CNT];           //选择框数值文字
+    compo_shape_t *menu_bg;                             //弹出菜单背景
+    widget_page_t *menu_page;                           //弹出菜单内容页(裁剪可滚动选项)
+    widget_text_t *menu_txt[SETTING_MENU_TEXT_CNT];     //菜单内复用的选项文字
+    s16 menu_cy;                                        //弹出菜单中心 Y
+    s16 menu_h;                                         //弹出菜单当前高度
+    s32 menu_scroll;                                    //弹出菜单滚动偏移
+    s32 menu_scroll_max;                                //弹出菜单最大滚动偏移
+    u8 menu_opt_cnt;                                    //弹出菜单选项总数
+    int menu_item;                                      //弹出菜单对应的列表项索引，<0 表示未打开
+    s32 scroll;                                         //当前列表滚动偏移
+    s32 scroll_max;                                     //列表最大滚动偏移
 } user_setting_t;
 
-//获取列表项当前选择值(1/2)
+//获取列表项当前选择值(1 ~ option_cnt)
 static u8 setting_sel_get(int idx)
 {
-    return (setting_sel[idx] == 2) ? 2 : 1;
+    u8 max = tbl_setting_item[idx].option_cnt;
+    u8 val = setting_sel[idx];
+    if (val < 1 || val > max) {
+        val = 1;
+    }
+    return val;
 }
 
-//更新选择框显示的数字
+//更新显示的数字(支持1~99)
 static void setting_sel_text_set(widget_text_t *txt, u8 val)
 {
-    char buf[2] = {'0' + val, '\0'};
+    char buf[4];
+    snprintf(buf, sizeof(buf), "%d", val);
     widget_text_set(txt, buf);
 }
 
@@ -126,7 +154,7 @@ static widget_text_t *setting_text_create_left(widget_page_t *parent, const char
 //创建数字文字控件(选择框数值/菜单选项)
 static widget_text_t *setting_text_create_num(widget_page_t *parent, u8 val, s16 x, s16 y)
 {
-    widget_text_t *txt = widget_text_create(parent, 2);
+    widget_text_t *txt = widget_text_create(parent, 4);
     widget_text_set_font(txt, UI_BUF_0FONT_FONT_NUM_24_BIN);
     widget_text_set_color(txt, COLOR_WHITE);
     widget_text_set_autosize(txt, true);
@@ -166,61 +194,126 @@ static void setting_row_create(user_setting_t *st, int idx, s16 cy)
     st->sel_txt[idx] = setting_text_create_num(st->list_page, setting_sel_get(idx), SETTING_SELECT_CX, cy);
 }
 
+//按菜单滚动偏移刷新当前可见的选项文字
+static void setting_menu_refresh(user_setting_t *st)
+{
+    st->menu_scroll = MAX(0, MIN(st->menu_scroll_max, st->menu_scroll));
+    widget_page_set_client(st->menu_page, 0, -st->menu_scroll);
+
+    int base = st->menu_scroll / SETTING_MENU_ITEM_STRIDE;
+    for (u8 k = 0; k < SETTING_MENU_TEXT_CNT; k++) {
+        int idx = base + k;
+        widget_text_t *txt = st->menu_txt[k];
+        if (idx >= st->menu_opt_cnt) {
+            widget_set_visible(txt, false);
+            continue;
+        }
+        setting_sel_text_set(txt, (u8)(idx + 1));
+        widget_set_pos(txt, SETTING_MENU_W / 2,
+                       SETTING_MENU_ITEM_H / 2 + idx * SETTING_MENU_ITEM_STRIDE - st->menu_scroll);
+        widget_set_visible(txt, true);
+    }
+}
+
 //隐藏选择值弹出菜单
 static void setting_menu_hide(user_setting_t *st)
 {
     if (st->menu_bg) {
         compo_shape_set_visible(st->menu_bg, false);
     }
-    for (u8 i = 0; i < SETTING_MENU_OPTION_CNT; i++) {
-        if (st->menu_txt[i]) {
-            widget_set_visible(st->menu_txt[i], false);
-        }
+    if (st->menu_page) {
+        widget_set_visible(st->menu_page, false);
     }
     st->menu_item = -1;
 }
 
-//在选中列表项的右侧选择框下方/上方弹出 1/2 选项菜单
+//判断坐标是否落在弹出菜单区域内
+static bool setting_menu_contains(user_setting_t *st, point_t pt)
+{
+    if (st->menu_item < 0) {
+        return false;
+    }
+    return (pt.x >= SETTING_SELECT_CX - SETTING_MENU_W / 2 &&
+            pt.x <= SETTING_SELECT_CX + SETTING_MENU_W / 2 &&
+            pt.y >= st->menu_cy - st->menu_h / 2 &&
+            pt.y <= st->menu_cy + st->menu_h / 2);
+}
+
+//在选中列表项的右侧选择框下方/上方弹出选项菜单
 static void setting_menu_show(user_setting_t *st, int item, s16 sel_cy)
 {
-    s16 cy = sel_cy + SETTING_SELECT_H / 2 + 4 + SETTING_MENU_H / 2;
-    if (cy + SETTING_MENU_H / 2 > GUI_SCREEN_HEIGHT - SETTING_MENU_MARGIN) {
-        cy = sel_cy - SETTING_SELECT_H / 2 - 4 - SETTING_MENU_H / 2;
-    }
-    cy = MAX(SETTING_MENU_MARGIN + SETTING_MENU_H / 2,
-             MIN(GUI_SCREEN_HEIGHT - SETTING_MENU_MARGIN - SETTING_MENU_H / 2, cy));
+    u8 opt_cnt = tbl_setting_item[item].option_cnt;
+    u8 disp_cnt = MIN(opt_cnt, SETTING_MENU_DISP_CNT);
+    s16 menu_h = disp_cnt * SETTING_MENU_ITEM_H + (disp_cnt - 1) * SETTING_MENU_GAP;
 
+    //优先显示在选择框下方，超出屏幕底部则翻到上方
+    s16 cy = sel_cy + SETTING_SELECT_H / 2 + 4 + menu_h / 2;
+    if (cy + menu_h / 2 > GUI_SCREEN_HEIGHT - SETTING_MENU_MARGIN) {
+        cy = sel_cy - SETTING_SELECT_H / 2 - 4 - menu_h / 2;
+    }
+    cy = MAX(SETTING_MENU_MARGIN + menu_h / 2,
+             MIN(GUI_SCREEN_HEIGHT - SETTING_MENU_MARGIN - menu_h / 2, cy));
+
+    st->menu_opt_cnt = opt_cnt;
+    st->menu_h = menu_h;
+    st->menu_cy = cy;
+    st->menu_scroll_max = (opt_cnt > disp_cnt) ? ((opt_cnt - disp_cnt) * SETTING_MENU_ITEM_STRIDE) : 0;
+    //打开时让当前选中项尽量居中显示
+    st->menu_scroll = (setting_sel_get(item) - 1) * SETTING_MENU_ITEM_STRIDE
+                      - ((disp_cnt - 1) * SETTING_MENU_ITEM_STRIDE) / 2;
+    if (st->menu_scroll < 0) {
+        st->menu_scroll = 0;
+    }
+    if (st->menu_scroll > st->menu_scroll_max) {
+        st->menu_scroll = st->menu_scroll_max;
+    }
+    st->menu_item = item;
+
+    compo_shape_set_size(st->menu_bg, SETTING_MENU_W, menu_h);
     compo_shape_set_pos(st->menu_bg, SETTING_SELECT_CX, cy);
     compo_shape_set_visible(st->menu_bg, true);
 
-    s16 offset = (SETTING_MENU_ITEM_H + SETTING_MENU_GAP) / 2;
-    widget_set_pos(st->menu_txt[0], SETTING_SELECT_CX, cy - offset);
-    widget_set_pos(st->menu_txt[1], SETTING_SELECT_CX, cy + offset);
-    for (u8 i = 0; i < SETTING_MENU_OPTION_CNT; i++) {
-        widget_set_visible(st->menu_txt[i], true);
+    widget_set_location(st->menu_page, SETTING_SELECT_CX, cy, SETTING_MENU_W, menu_h);
+    widget_set_visible(st->menu_page, true);
+    setting_menu_refresh(st);
+}
+
+//弹出菜单拖动结束后对齐到整行
+static void setting_menu_snap(user_setting_t *st)
+{
+    if (st->menu_scroll_max <= 0) {
+        return;
     }
-    st->menu_cy = cy;
-    st->menu_item = item;
+    s32 half = SETTING_MENU_ITEM_STRIDE / 2;
+    s32 snapped = (st->menu_scroll + half) / SETTING_MENU_ITEM_STRIDE * SETTING_MENU_ITEM_STRIDE;
+    if (snapped > st->menu_scroll_max) {
+        snapped = st->menu_scroll_max;
+    }
+    if (snapped != st->menu_scroll) {
+        st->menu_scroll = snapped;
+        setting_menu_refresh(st);
+    }
 }
 
 //设置页面点击处理：选择框弹出菜单、菜单选项选择
 static void func_user_setting_click(user_setting_t *st, point_t pt)
 {
-    //弹出菜单已打开：点击选项区域选择 1/2，点击其他位置关闭
+    //弹出菜单已打开：点击菜单内选项生效，点击菜单外关闭
     if (st->menu_item >= 0) {
-        s16 offset = (SETTING_MENU_ITEM_H + SETTING_MENU_GAP) / 2;
-        if (pt.x >= SETTING_SELECT_CX - SETTING_MENU_W / 2 &&
-            pt.x <= SETTING_SELECT_CX + SETTING_MENU_W / 2) {
-            for (u8 i = 0; i < SETTING_MENU_OPTION_CNT; i++) {
-                s16 oy = st->menu_cy + ((i == 0) ? -offset : offset);
-                if (pt.y >= oy - SETTING_MENU_ITEM_H / 2 && pt.y <= oy + SETTING_MENU_ITEM_H / 2) {
+        if (setting_menu_contains(st, pt)) {
+            s16 rel_y = pt.y - (st->menu_cy - st->menu_h / 2) + st->menu_scroll;
+            if (rel_y >= 0) {
+                int idx = rel_y / SETTING_MENU_ITEM_STRIDE;
+                s16 offset = rel_y % SETTING_MENU_ITEM_STRIDE;
+                if (idx < st->menu_opt_cnt && offset <= SETTING_MENU_ITEM_H) {
                     int item = st->menu_item;
-                    setting_sel[item] = i + 1;
-                    setting_sel_text_set(st->sel_txt[item], (u8)(i + 1));
+                    setting_sel[item] = (u8)(idx + 1);
+                    setting_sel_text_set(st->sel_txt[item], (u8)(idx + 1));
                     setting_menu_hide(st);
                     return;
                 }
             }
+            return;
         }
         setting_menu_hide(st);
         return;
@@ -230,17 +323,21 @@ static void func_user_setting_click(user_setting_t *st, point_t pt)
     if (pt.y < SETTING_LIST_TOP || pt.y > GUI_SCREEN_HEIGHT - SETTING_LIST_BOTTOM_PAD) {
         return;
     }
-    //仅响应右侧选择框区域
-    if (pt.x < SETTING_SELECT_CX - SETTING_SELECT_W / 2 ||
-        pt.x > SETTING_SELECT_CX + SETTING_SELECT_W / 2) {
-        return;
-    }
 
     //按当前滚动偏移找到命中的列表项
     for (int i = 0; i < SETTING_ITEM_CNT; i++) {
         s16 cy = SETTING_LIST_TOP + SETTING_ROW_H / 2 + i * SETTING_ROW_STRIDE - st->scroll;
         if (pt.y >= cy - SETTING_ROW_H / 2 && pt.y <= cy + SETTING_ROW_H / 2) {
-            setting_menu_show(st, i, cy);
+            //DALI设置：点击整行触发数字键盘输入
+            if (i == 0) {
+                s_open_keypad = true;
+                return;
+            }
+            //其他项：仅响应右侧选择框区域弹出菜单
+            if (pt.x >= SETTING_SELECT_CX - SETTING_SELECT_W / 2 &&
+                pt.x <= SETTING_SELECT_CX + SETTING_SELECT_W / 2) {
+                setting_menu_show(st, i, cy);
+            }
             return;
         }
     }
@@ -282,10 +379,15 @@ static compo_form_t *func_user_setting_form_create(user_setting_t *st)
     compo_shape_set_color(menu_bg, COLOR_BLACK);
     compo_shape_set_alpha(menu_bg, SETTING_MENU_ALPHA);
     compo_shape_set_radius(menu_bg, SETTING_MENU_RADIUS);
-    compo_shape_set_location(menu_bg, SETTING_SELECT_CX, 0, SETTING_MENU_W, SETTING_MENU_H);
+    compo_shape_set_location(menu_bg, SETTING_SELECT_CX, 0, SETTING_MENU_W, SETTING_MENU_MAX_H);
     st->menu_bg = menu_bg;
-    for (u8 i = 0; i < SETTING_MENU_OPTION_CNT; i++) {
-        st->menu_txt[i] = setting_text_create_num(frm->page_body, i + 1, SETTING_SELECT_CX, 0);
+
+    //菜单内容页：限制可见高度，内部选项通过 page client 偏移滚动
+    widget_page_t *menu_page = widget_page_create(frm->page_body);
+    widget_set_location(menu_page, SETTING_SELECT_CX, 0, SETTING_MENU_W, SETTING_MENU_MAX_H);
+    st->menu_page = menu_page;
+    for (u8 i = 0; i < SETTING_MENU_TEXT_CNT; i++) {
+        st->menu_txt[i] = setting_text_create_num(menu_page, i + 1, SETTING_MENU_W / 2, SETTING_MENU_ITEM_H / 2);
     }
     setting_menu_hide(st);
 
@@ -345,12 +447,22 @@ void func_user_setting_open(void)
         switch (msg) {
         case MSG_CTP_SHORT_UP:
         case MSG_CTP_SHORT_DOWN: {
-            //开始拖动前收起选择值弹出菜单
-            setting_menu_hide(&st);
-
-            //上下滑动跟手滚动
-            s32 start = st.scroll;
             s32 dx, dy;
+            //弹出菜单打开且手指在菜单内：滚动菜单选项
+            if (st.menu_item >= 0 && st.menu_scroll_max > 0 && setting_menu_contains(&st, ctp_get_sxy())) {
+                s32 start = st.menu_scroll;
+                while (ctp_get_dxy(&dx, &dy)) {
+                    st.menu_scroll = start - dy;
+                    setting_menu_refresh(&st);
+                    func_process();
+                }
+                setting_menu_snap(&st);
+                break;
+            }
+
+            //其他位置：收起选择值弹出菜单，滚动列表
+            setting_menu_hide(&st);
+            s32 start = st.scroll;
             while (ctp_get_dxy(&dx, &dy)) {
                 st.scroll = start - dy;
                 func_user_setting_apply(&st);
@@ -384,8 +496,26 @@ void func_user_setting_open(void)
             break;
         }
         func_process();
+
+        //DALI设置请求打开键盘：退出设置弹窗
+        if (s_open_keypad) {
+            show = false;
+        }
     }
 
     compo_form_destroy(frm);
     func_process();
+
+    //弹窗销毁后再跳转键盘，避免与主页窗体叠加成第三个窗体
+    if (s_open_keypad) {
+        s_open_keypad = false;
+        keypad_param_t param = {
+            .title = "DALI设置",
+            .max_len = 3,
+            .min_val = 0,
+            .max_val = 254,
+            .init_val = 0,
+        };
+        func_user_keypad_open(&param, dali_keypad_result);
+    }
 }

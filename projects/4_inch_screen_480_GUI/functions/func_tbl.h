@@ -42,6 +42,7 @@ compo_form_t *func_disturd_sub_set_form_create(void);
 compo_form_t *func_call_form_create(void);
 compo_form_t *func_call_sub_record_form_create(void);
 compo_form_t *func_call_sub_dial_form_create(void);
+compo_form_t *func_user_keypad_form_create(void);
 compo_form_t *func_game_form_create(void);
 compo_form_t *func_style_form_create(void);
 compo_form_t *func_findphone_form_create(void);
@@ -153,6 +154,7 @@ const func_t tbl_func_create[] = {
     {FUNC_CALL,                         func_call_form_create},
     {FUNC_CALL_SUB_RECORD,              func_call_sub_record_form_create},
     {FUNC_CALL_SUB_DIAL,                func_call_sub_dial_form_create},
+    {FUNC_USER_KEYPAD,                  func_user_keypad_form_create},
     {FUNC_SETTING,                      func_set_sub_list_form_create},
     {FUNC_CALENDAER,                    func_calender_form_create},
     {FUNC_VOLUME,                       func_volume_form_create},
@@ -251,6 +253,7 @@ extern void func_calendar(void);
 extern void func_call(void);
 extern void func_call_sub_record(void);
 extern void func_call_sub_dial(void);
+extern void func_user_keypad(void);
 extern void func_game(void);
 extern void func_style(void);
 extern void func_findphone(void);
@@ -371,6 +374,7 @@ const func_t tbl_func_entry[] = {
     {FUNC_CALL,                         func_call},                     //电话
     {FUNC_CALL_SUB_RECORD,              func_call_sub_record},          //电话--最近通话
     {FUNC_CALL_SUB_DIAL,                func_call_sub_dial},            //电话--拨号
+    {FUNC_USER_KEYPAD,                  func_user_keypad},              //数字键盘输入页面
     {FUNC_VOLUME,                       func_volume},                   //音量调节
     {FUNC_ACTIVITY,                     func_floorheat},                //地暖(沿用原活动记录任务号)
     {FUNC_FLASHLIGHT,                   func_flashlight},               //手电筒
@@ -499,6 +503,7 @@ void func_calendar_enter(void);
 void func_call_enter(void);
 void func_call_sub_record_enter(void);
 void func_call_sub_dial_enter(void);
+void func_user_keypad_enter(void);
 void func_volume_enter(void);
 void func_floorheat_enter(void);
 void func_flashlight_enter(void);
@@ -622,6 +627,7 @@ const func_t tbl_func_enter[] = {
     {FUNC_CALL,                         func_call_enter},                     //电话
     {FUNC_CALL_SUB_RECORD,              func_call_sub_record_enter},          //电话--最近通话
     {FUNC_CALL_SUB_DIAL,                func_call_sub_dial_enter},            //电话--拨号
+    {FUNC_USER_KEYPAD,                  func_user_keypad_enter},              //数字键盘输入页面
     {FUNC_VOLUME,                       func_volume_enter},                   //音量调节
     {FUNC_ACTIVITY,                     func_floorheat_enter},                //地暖(沿用原活动记录任务号)
     {FUNC_FLASHLIGHT,                   func_flashlight_enter},               //手电筒
@@ -749,6 +755,7 @@ void func_calendar_exit(void);
 void func_call_exit(void);
 void func_call_sub_record_exit(void);
 void func_call_sub_dial_exit(void);
+void func_user_keypad_exit(void);
 void func_volume_exit(void);
 void func_floorheat_exit(void);
 void func_flashlight_exit(void);
@@ -869,6 +876,7 @@ const func_t tbl_func_exit[] = {
     {FUNC_CALL,                         func_call_exit},                     //电话
     {FUNC_CALL_SUB_RECORD,              func_call_sub_record_exit},          //电话--最近通话
     {FUNC_CALL_SUB_DIAL,                func_call_sub_dial_exit},            //电话--拨号
+    {FUNC_USER_KEYPAD,                  func_user_keypad_exit},              //数字键盘输入页面
     {FUNC_VOLUME,                       func_volume_exit},                   //音量调节
     {FUNC_ACTIVITY,                     func_floorheat_exit},                //地暖(沿用原活动记录任务号)
     {FUNC_FLASHLIGHT,                   func_flashlight_exit},               //手电筒

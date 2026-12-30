@@ -138,6 +138,7 @@ enum {
     FUNC_VIDEO_RECODE,
     FUNC_TAKE_PHOTO,
     FUNC_GIF,
+    FUNC_USER_KEYPAD,                   //数字键盘输入页面
 
 #if LE_AB_FOT_EN
     FUNC_OTA_UI_MODE,
