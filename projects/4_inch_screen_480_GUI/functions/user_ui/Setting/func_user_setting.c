@@ -2,6 +2,8 @@
 #include "func.h"
 #include "func_user_setting.h"
 #include "Layout/func_user_setting_layout.h"
+#include "Bluetooth/func_user_setting_bluetooth.h"
+#include "Language/func_user_setting_language.h"
 
 //---------------- 设置页面布局参数 ----------------
 #define SETTING_HEADER_H        84                              //顶部标题栏高度
@@ -35,11 +37,12 @@ typedef struct {
 
 static const setting_item_t tbl_setting_item[] = {
     {"主题", NULL},
-    {"蓝牙", NULL},
+    {"蓝牙", func_user_setting_bluetooth_open},
     {"日期和时间", NULL},
-    {"语言", NULL},
+    {"语言", func_user_setting_language_open},
     {"显示和亮度", NULL},
     {"组网", NULL},
+    {"DALI配置", NULL},
     {"布局", func_user_setting_layout_open},
 };
 #define SETTING_ITEM_CNT        ((int)(sizeof(tbl_setting_item) / sizeof(tbl_setting_item[0])))
@@ -180,80 +183,90 @@ static void func_user_setting_slide(user_setting_t *st, s32 dest)
 void func_user_setting_open(void)
 {
     user_setting_t st = {0};
-    compo_form_t *frm = func_user_setting_form_create(&st);
-    if (frm == NULL) {
-        return;
-    }
-    func_user_setting_apply(&st);
-    func_process();
-
-    bool show = true;
     void (*open_page)(void) = NULL;
-    while (show) {
-        size_msg_t msg = msg_dequeue();
-        switch (msg) {
-        case MSG_CTP_SHORT_UP:
-        case MSG_CTP_SHORT_DOWN: {
-            s32 dx, dy;
-            s32 start = st.scroll;
-            while (ctp_get_dxy(&dx, &dy)) {
-                st.scroll = start - dy;
-                func_user_setting_apply(&st);
-                func_process();
-            }
-            //抬手后按甩动速度做惯性滑动
-            s32 flick = -ctp_get_last_dxy().y;
-            if (flick != 0) {
-                func_user_setting_slide(&st, st.scroll + flick * SETTING_FLICK_GAIN);
-            }
-            break;
-        }
+    s32 last_scroll = 0;                                        //子页面返回后恢复列表滚动位置
 
-        case MSG_CTP_CLICK: {
-            point_t pt = ctp_get_sxy();
-            if (pt.x >= SETTING_BACK_ICON_CX - SETTING_BACK_ICON_SIZE / 2 &&
-                pt.x <= SETTING_BACK_ICON_CX + SETTING_BACK_ICON_SIZE / 2 &&
-                pt.y >= SETTING_BACK_ICON_CY - SETTING_BACK_ICON_SIZE / 2 &&
-                pt.y <= SETTING_BACK_ICON_CY + SETTING_BACK_ICON_SIZE / 2) {
-                //点击左上角返回图标退出
-                show = false;
-            } else if (pt.x >= SETTING_ROW_LEFT && pt.x <= SETTING_ROW_LEFT + SETTING_ROW_W) {
-                //列表项点击：按滚动偏移换算到列表内容坐标
-                s32 y = pt.y + st.scroll - SETTING_LIST_TOP;
-                if (y >= 0) {
-                    int idx = y / SETTING_ROW_STRIDE;
-                    if (idx < SETTING_ITEM_CNT && y % SETTING_ROW_STRIDE < SETTING_ROW_H &&
-                        tbl_setting_item[idx].open != NULL) {
-                        open_page = tbl_setting_item[idx].open;
-                        show = false;
+    while (true) {
+        compo_form_t *frm = func_user_setting_form_create(&st);
+        if (frm == NULL) {
+            return;
+        }
+        st.scroll = last_scroll;
+        func_user_setting_apply(&st);
+        func_process();
+
+        bool show = true;
+        while (show) {
+            size_msg_t msg = msg_dequeue();
+            switch (msg) {
+            case MSG_CTP_SHORT_UP:
+            case MSG_CTP_SHORT_DOWN: {
+                s32 dx, dy;
+                s32 start = st.scroll;
+                while (ctp_get_dxy(&dx, &dy)) {
+                    st.scroll = start - dy;
+                    func_user_setting_apply(&st);
+                    func_process();
+                }
+                //抬手后按甩动速度做惯性滑动
+                s32 flick = -ctp_get_last_dxy().y;
+                if (flick != 0) {
+                    func_user_setting_slide(&st, st.scroll + flick * SETTING_FLICK_GAIN);
+                }
+                break;
+            }
+
+            case MSG_CTP_CLICK: {
+                point_t pt = ctp_get_sxy();
+                if (pt.x >= SETTING_BACK_ICON_CX - SETTING_BACK_ICON_SIZE / 2 &&
+                    pt.x <= SETTING_BACK_ICON_CX + SETTING_BACK_ICON_SIZE / 2 &&
+                    pt.y >= SETTING_BACK_ICON_CY - SETTING_BACK_ICON_SIZE / 2 &&
+                    pt.y <= SETTING_BACK_ICON_CY + SETTING_BACK_ICON_SIZE / 2) {
+                    //点击左上角返回图标退出
+                    show = false;
+                } else if (pt.x >= SETTING_ROW_LEFT && pt.x <= SETTING_ROW_LEFT + SETTING_ROW_W) {
+                    //列表项点击：按滚动偏移换算到列表内容坐标
+                    s32 y = pt.y + st.scroll - SETTING_LIST_TOP;
+                    if (y >= 0) {
+                        int idx = y / SETTING_ROW_STRIDE;
+                        if (idx < SETTING_ITEM_CNT && y % SETTING_ROW_STRIDE < SETTING_ROW_H &&
+                            tbl_setting_item[idx].open != NULL) {
+                            open_page = tbl_setting_item[idx].open;
+                            show = false;
+                        }
                     }
                 }
+                break;
             }
-            break;
+
+            case MSG_CTP_SHORT_RIGHT:
+            case KU_BACK:
+                show = false;
+                break;
+
+            //列表页内忽略其他切页手势
+            case MSG_CTP_SHORT_LEFT:
+            case MSG_QDEC_FORWARD:
+            case MSG_QDEC_BACKWARD:
+                break;
+
+            default:
+                func_message(msg);
+                break;
+            }
+            func_process();
         }
 
-        case MSG_CTP_SHORT_RIGHT:
-        case KU_BACK:
-            show = false;
-            break;
-
-        //列表页内忽略其他切页手势
-        case MSG_CTP_SHORT_LEFT:
-        case MSG_QDEC_FORWARD:
-        case MSG_QDEC_BACKWARD:
-            break;
-
-        default:
-            func_message(msg);
-            break;
-        }
+        last_scroll = st.scroll;
+        compo_form_destroy(frm);
         func_process();
-    }
 
-    compo_form_destroy(frm);
-    func_process();
-
-    if (open_page != NULL) {
+        if (open_page == NULL) {
+            return;
+        }
+        //打开子页面，返回后重建当前设置页面（form 池仅支持两级共存）
         open_page();
+        open_page = NULL;
+        func_process();
     }
 }

@@ -1090,6 +1090,14 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="functions/user_ui/Setting/Layout/func_user_setting_layout_nobar.h" />
+		<Unit filename="functions/user_ui/Setting/Bluetooth/func_user_setting_bluetooth.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Setting/Bluetooth/func_user_setting_bluetooth.h" />
+		<Unit filename="functions/user_ui/Setting/Language/func_user_setting_language.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Setting/Language/func_user_setting_language.h" />
 		<Unit filename="functions/user_ui/Common/func_user_keypad.c">
 			<Option compilerVar="CC" />
 		</Unit>

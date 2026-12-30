@@ -88,62 +88,69 @@ static compo_form_t *func_user_setting_layout_form_create(user_setting_layout_t 
 //布局页面主流程
 void func_user_setting_layout_open(void)
 {
-    user_setting_layout_t pg = {0};
-    compo_form_t *frm = func_user_setting_layout_form_create(&pg);
-    if (frm == NULL) {
-        return;
-    }
-    func_process();
-
-    bool show = true;
     void (*open_page)(void) = NULL;
-    while (show) {
-        size_msg_t msg = msg_dequeue();
-        switch (msg) {
-        case MSG_CTP_CLICK: {
-            point_t pt = ctp_get_sxy();
-            if (pt.x >= LAYOUT_BACK_ICON_CX - LAYOUT_BACK_ICON_SIZE / 2 &&
-                pt.x <= LAYOUT_BACK_ICON_CX + LAYOUT_BACK_ICON_SIZE / 2 &&
-                pt.y >= LAYOUT_BACK_ICON_CY - LAYOUT_BACK_ICON_SIZE / 2 &&
-                pt.y <= LAYOUT_BACK_ICON_CY + LAYOUT_BACK_ICON_SIZE / 2) {
-                //点击左上角返回图标退出
-                show = false;
-            } else if (pt.x >= LAYOUT_ROW_LEFT && pt.x <= LAYOUT_ROW_LEFT + LAYOUT_ROW_W) {
-                //列表项点击
-                s32 y = pt.y - LAYOUT_LIST_TOP;
-                if (y >= 0) {
-                    int idx = y / LAYOUT_ROW_STRIDE;
-                    if (idx < LAYOUT_ITEM_CNT && y % LAYOUT_ROW_STRIDE < LAYOUT_ROW_H) {
-                        open_page = tbl_layout_item[idx].open;
-                        show = false;
-                    }
-                }
-            }
-            break;
-        }
 
-        case MSG_CTP_SHORT_RIGHT:
-        case KU_BACK:
-            show = false;
-            break;
-
-        //列表页内忽略其他切页手势
-        case MSG_CTP_SHORT_LEFT:
-        case MSG_QDEC_FORWARD:
-        case MSG_QDEC_BACKWARD:
-            break;
-
-        default:
-            func_message(msg);
-            break;
+    while (true) {
+        user_setting_layout_t pg = {0};
+        compo_form_t *frm = func_user_setting_layout_form_create(&pg);
+        if (frm == NULL) {
+            return;
         }
         func_process();
-    }
 
-    compo_form_destroy(frm);
-    func_process();
+        bool show = true;
+        while (show) {
+            size_msg_t msg = msg_dequeue();
+            switch (msg) {
+            case MSG_CTP_CLICK: {
+                point_t pt = ctp_get_sxy();
+                if (pt.x >= LAYOUT_BACK_ICON_CX - LAYOUT_BACK_ICON_SIZE / 2 &&
+                    pt.x <= LAYOUT_BACK_ICON_CX + LAYOUT_BACK_ICON_SIZE / 2 &&
+                    pt.y >= LAYOUT_BACK_ICON_CY - LAYOUT_BACK_ICON_SIZE / 2 &&
+                    pt.y <= LAYOUT_BACK_ICON_CY + LAYOUT_BACK_ICON_SIZE / 2) {
+                    //点击左上角返回图标退出
+                    show = false;
+                } else if (pt.x >= LAYOUT_ROW_LEFT && pt.x <= LAYOUT_ROW_LEFT + LAYOUT_ROW_W) {
+                    //列表项点击
+                    s32 y = pt.y - LAYOUT_LIST_TOP;
+                    if (y >= 0) {
+                        int idx = y / LAYOUT_ROW_STRIDE;
+                        if (idx < LAYOUT_ITEM_CNT && y % LAYOUT_ROW_STRIDE < LAYOUT_ROW_H) {
+                            open_page = tbl_layout_item[idx].open;
+                            show = false;
+                        }
+                    }
+                }
+                break;
+            }
 
-    if (open_page != NULL) {
+            case MSG_CTP_SHORT_RIGHT:
+            case KU_BACK:
+                show = false;
+                break;
+
+            //列表页内忽略其他切页手势
+            case MSG_CTP_SHORT_LEFT:
+            case MSG_QDEC_FORWARD:
+            case MSG_QDEC_BACKWARD:
+                break;
+
+            default:
+                func_message(msg);
+                break;
+            }
+            func_process();
+        }
+
+        compo_form_destroy(frm);
+        func_process();
+
+        if (open_page == NULL) {
+            return;
+        }
+        //打开预览页面，返回后重建布局页面（form 池仅支持两级共存）
         open_page();
+        open_page = NULL;
+        func_process();
     }
 }
