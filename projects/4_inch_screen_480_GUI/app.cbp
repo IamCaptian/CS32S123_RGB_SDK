@@ -54,6 +54,15 @@
 			<Add directory="functions/common" />
 			<Add directory="functions/user_ui" />
 			<Add directory="functions/user_ui/Tuya_System_layout" />
+			<Add directory="functions/user_ui/Setting" />
+			<Add directory="functions/user_ui/Setting/Theme" />
+			<Add directory="functions/user_ui/Setting/Bluetooth" />
+			<Add directory="functions/user_ui/Setting/DateTime" />
+			<Add directory="functions/user_ui/Setting/Language" />
+			<Add directory="functions/user_ui/Setting/Display" />
+			<Add directory="functions/user_ui/Setting/Network" />
+			<Add directory="functions/user_ui/Setting/Dali" />
+			<Add directory="functions/user_ui/Setting/Layout" />
 			<Add directory="../../platform/libs/alipay_secure_sdk/hal/cert" />
 			<Add directory="../../platform/modules/yj" />
 			<Add directory="../../platform/modules/awk_map" />
@@ -1069,6 +1078,18 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="functions/user_ui/Setting/func_user_setting.h" />
+		<Unit filename="functions/user_ui/Setting/Layout/func_user_setting_layout.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Setting/Layout/func_user_setting_layout.h" />
+		<Unit filename="functions/user_ui/Setting/Layout/func_user_setting_layout_bar.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Setting/Layout/func_user_setting_layout_bar.h" />
+		<Unit filename="functions/user_ui/Setting/Layout/func_user_setting_layout_nobar.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="functions/user_ui/Setting/Layout/func_user_setting_layout_nobar.h" />
 		<Unit filename="functions/user_ui/Common/func_user_keypad.c">
 			<Option compilerVar="CC" />
 		</Unit>

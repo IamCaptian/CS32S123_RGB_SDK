@@ -1,6 +1,7 @@
 #include "include.h"
 #include "func.h"
 #include "func_user_setting.h"
+#include "Layout/func_user_setting_layout.h"
 
 //---------------- 设置页面布局参数 ----------------
 #define SETTING_HEADER_H        84                              //顶部标题栏高度
@@ -10,9 +11,16 @@
 #define SETTING_ROW_H           72                              //列表项高度(与背景图等高)
 #define SETTING_ROW_GAP         12                              //列表项间距
 #define SETTING_ROW_STRIDE      (SETTING_ROW_H + SETTING_ROW_GAP)
-#define SETTING_ROW_TEXT_PAD    16                              //文字距列表项左边缘间距
+#define SETTING_BACK_ICON_SIZE  48                              //左上角返回图标尺寸
+#define SETTING_BACK_ICON_MARGIN 16                             //返回图标距左边缘间距
+#define SETTING_BACK_ICON_CX    (SETTING_BACK_ICON_MARGIN + SETTING_BACK_ICON_SIZE / 2)
+#define SETTING_BACK_ICON_CY    (SETTING_HEADER_H / 2)
+#define SETTING_ROW_ICON_SIZE   48                              //列表项图标尺寸(48x48)
+#define SETTING_ROW_ICON_PAD    16                              //图标距列表项左边缘间距
+#define SETTING_ROW_TEXT_GAP    12                              //文字距图标右边缘间距
 #define SETTING_ROW_LEFT        (GUI_SCREEN_CENTER_X - SETTING_ROW_W / 2)
-#define SETTING_ROW_TEXT_LEFT   SETTING_ROW_TEXT_PAD
+#define SETTING_ROW_ICON_CX     (SETTING_ROW_LEFT + SETTING_ROW_ICON_PAD + SETTING_ROW_ICON_SIZE / 2)
+#define SETTING_ROW_TEXT_LEFT   (SETTING_ROW_ICON_PAD + SETTING_ROW_ICON_SIZE + SETTING_ROW_TEXT_GAP)
 
 //滑动动画参数
 #define SETTING_TICK_MS         16
@@ -22,15 +30,17 @@
 //列表项定义
 typedef struct {
     const char *name;                                           //显示文字
+    void (*open)(void);                                         //点击进入的二级页面，NULL 表示暂未实现
 } setting_item_t;
 
 static const setting_item_t tbl_setting_item[] = {
-    {"主题"},
-    {"蓝牙"},
-    {"日期和时间"},
-    {"语言"},
-    {"显示和亮度"},
-    {"组网"},
+    {"主题", NULL},
+    {"蓝牙", NULL},
+    {"日期和时间", NULL},
+    {"语言", NULL},
+    {"显示和亮度", NULL},
+    {"组网", NULL},
+    {"布局", func_user_setting_layout_open},
 };
 #define SETTING_ITEM_CNT        ((int)(sizeof(tbl_setting_item) / sizeof(tbl_setting_item[0])))
 
@@ -73,7 +83,7 @@ static widget_text_t *setting_text_create_left(widget_page_t *parent, const char
     return txt;
 }
 
-//创建单个列表项：背景图 + 文字
+//创建单个列表项：背景图 + 图标 + 文字
 static void setting_row_create(user_setting_t *st, int idx, s16 cy)
 {
     const setting_item_t *item = &tbl_setting_item[idx];
@@ -81,6 +91,10 @@ static void setting_row_create(user_setting_t *st, int idx, s16 cy)
     //行背景图（不透明）
     widget_image_t *bg = widget_image_create(st->list_page, UI_BUF_SETTING_ICON_SET_LIST_ARROW_BG_IMG_BIN);
     widget_set_pos(bg, GUI_SCREEN_CENTER_X, cy);
+
+    //行左侧图标
+    widget_icon_t *icon = widget_icon_create(st->list_page, UI_BUF_SETTING_ICON_SET_GENERAL_ICON_BIN);
+    widget_set_pos(icon, SETTING_ROW_ICON_CX, cy);
 
     //标题文字
     setting_text_create_left(st->list_page, item->name, SETTING_ROW_LEFT + SETTING_ROW_TEXT_LEFT, cy);
@@ -118,6 +132,10 @@ static compo_form_t *func_user_setting_form_create(user_setting_t *st)
 
     //标题文字
     setting_text_create_center(frm->page_body, "设置", GUI_SCREEN_CENTER_X, SETTING_HEADER_H / 2);
+
+    //左上角返回图标
+    widget_icon_t *back_icon = widget_icon_create(frm->page_body, UI_BUF_SETTING_ICON_SET_BACK_ICON_BIN);
+    widget_set_pos(back_icon, SETTING_BACK_ICON_CX, SETTING_BACK_ICON_CY);
 
     st->scroll = 0;
     st->scroll_max = SETTING_SCROLL_MAX;
@@ -170,6 +188,7 @@ void func_user_setting_open(void)
     func_process();
 
     bool show = true;
+    void (*open_page)(void) = NULL;
     while (show) {
         size_msg_t msg = msg_dequeue();
         switch (msg) {
@@ -186,6 +205,29 @@ void func_user_setting_open(void)
             s32 flick = -ctp_get_last_dxy().y;
             if (flick != 0) {
                 func_user_setting_slide(&st, st.scroll + flick * SETTING_FLICK_GAIN);
+            }
+            break;
+        }
+
+        case MSG_CTP_CLICK: {
+            point_t pt = ctp_get_sxy();
+            if (pt.x >= SETTING_BACK_ICON_CX - SETTING_BACK_ICON_SIZE / 2 &&
+                pt.x <= SETTING_BACK_ICON_CX + SETTING_BACK_ICON_SIZE / 2 &&
+                pt.y >= SETTING_BACK_ICON_CY - SETTING_BACK_ICON_SIZE / 2 &&
+                pt.y <= SETTING_BACK_ICON_CY + SETTING_BACK_ICON_SIZE / 2) {
+                //点击左上角返回图标退出
+                show = false;
+            } else if (pt.x >= SETTING_ROW_LEFT && pt.x <= SETTING_ROW_LEFT + SETTING_ROW_W) {
+                //列表项点击：按滚动偏移换算到列表内容坐标
+                s32 y = pt.y + st.scroll - SETTING_LIST_TOP;
+                if (y >= 0) {
+                    int idx = y / SETTING_ROW_STRIDE;
+                    if (idx < SETTING_ITEM_CNT && y % SETTING_ROW_STRIDE < SETTING_ROW_H &&
+                        tbl_setting_item[idx].open != NULL) {
+                        open_page = tbl_setting_item[idx].open;
+                        show = false;
+                    }
+                }
             }
             break;
         }
@@ -210,4 +252,8 @@ void func_user_setting_open(void)
 
     compo_form_destroy(frm);
     func_process();
+
+    if (open_page != NULL) {
+        open_page();
+    }
 }
